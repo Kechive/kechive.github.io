@@ -26,7 +26,7 @@ h2{font-size:19px;font-weight:800;letter-spacing:-.02em;margin:26px 0 10px}
 #form i.무{height:62%;opacity:.55}#form i.패{height:36%;background:#ff8b99}#form i.n{height:12%;opacity:.3}
 #form i.at{box-shadow:0 0 0 2px #fff}
 .cap{font-size:12px;opacity:.75;margin-top:8px}
-nav{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(492px,calc(100% - 24px));display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px;border-radius:999px;background:var(--glass);backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);border:1px solid rgba(127,145,200,.25);box-shadow:0 14px 34px rgba(5,16,52,.22)}
+nav{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(492px,calc(100% - 24px));display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;border-radius:999px;background:var(--glass);backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);border:1px solid rgba(127,145,200,.25);box-shadow:0 14px 34px rgba(5,16,52,.22)}
 nav button{background:none;border-radius:999px;font-size:13px;font-weight:700;color:var(--sub);padding:12px 4px}
 button,input,select,textarea,.btn{font:inherit;color:var(--ink);background:var(--soft);border:0;border-radius:14px;padding:12px;min-width:0}
 button,.btn{cursor:pointer;font-weight:700}
@@ -93,6 +93,7 @@ body[data-view=detail] .board,body[data-view=go] .board{display:none}
 .seg button{background:none;color:var(--sub)}.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(5,16,52,.12)}
 #map{height:260px;border-radius:22px;overflow:hidden;background:var(--soft);margin-top:4px}#mapMsg{margin:6px 2px 12px}.seg.three{grid-template-columns:repeat(3,1fr)}.way ul{margin:6px 0 0;padding-left:18px}.way li{margin-bottom:6px}.way a{color:var(--blue);font-size:12px}
 .item.r{--rc:#46557f;overflow:hidden}
+.post .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}.post img{width:100%;border-radius:16px;margin-top:8px;display:block}.post p{margin:8px 0}.post button{padding:8px 12px;font-size:13px}.post .acts{display:flex;gap:6px;flex-wrap:wrap}.post button[aria-pressed=true]{background:var(--blue);color:#fff}.post form{display:flex;gap:6px;margin-top:8px}.post input{flex:1;font-size:16px}
 </style>
 </head>
 <body>
@@ -102,6 +103,7 @@ body[data-view=detail] .board,body[data-view=go] .board{display:none}
 <button data-tab="add">기록하기</button>
 <button data-tab="list">지난 직관</button>
 <button data-tab="go">교통·맛집</button>
+<button data-tab="feed">팬 피드</button>
 </nav>
 <p id="msg" role="status" class="sub"></p>
 
@@ -123,6 +125,7 @@ body[data-view=detail] .board,body[data-view=go] .board{display:none}
 </section>
 
 <section id="detail" hidden></section>
+<section id="feed" hidden></section>
 
 <section id="list" hidden>
 <div id="games"></div>
@@ -166,7 +169,7 @@ let data={games:[],foods:[]},editing=null;
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.games)&&Array.isArray(s.foods))data=s}catch(e){}
 let timer;const say=t=>{$('#msg').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('#msg').textContent='',2600)};
 function store(ok){try{localStorage.setItem(KEY,JSON.stringify(data));say(ok)}catch(e){say('이 브라우저에서는 저장할 수 없어요. 백업 글을 만들어 보관하세요.')}render()}
-function tab(id){document.body.dataset.view=id;document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));if(id==='go')drawMap()}
+function tab(id){document.body.dataset.view=id;document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));if(id==='go')drawMap();if(id==='feed')drawFeed()}
 function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
 function delBtn(arr,item){const b=el('button','삭제');b.onclick=()=>{if(b.textContent==='삭제'){b.textContent='한 번 더 누르면 삭제';return}arr.splice(arr.indexOf(item),1);if(editing===item)reset();store('삭제했어요')};return b}
 const result=g=>+g.us>+g.them?'승':+g.us<+g.them?'패':'무';
@@ -202,6 +205,25 @@ const d=card(m);d.classList.add('tap');d.tabIndex=0;d.setAttribute('role','butto
 const f=$('#form');f.replaceChildren();M.forEach(m=>f.append(el('i',null,(outcome(...sc(m))||'n')+(status(m[0])==='참석'?' at':''))))}
 function keep(ok){try{localStorage.setItem(KEY,JSON.stringify(data));say(ok);return true}catch(e){say('저장 공간이 부족하거나 저장할 수 없어요. 사진을 줄여 주세요.');return false}}
 const note=date=>(data.notes||(data.notes={}))[date]||(data.notes[date]={memo:data.games.find(g=>g.date===date&&g.place===placeOf(ALL.find(m=>m[0]===date)))?.memo||'',photos:[]});
+const SAMPLE=[{id:'s1',user:'예시 팬 A',text:'개막전 분위기 최고였어요. 다음 홈경기도 갑니다!',date:'2026-02-28',likes:12},{id:'s2',user:'예시 팬 B',text:'원정석에서 본 첫 경기. 끝까지 응원했어요.',date:'2026-03-07',likes:7},{id:'s3',user:'예시 팬 C',text:'비 맞으면서 본 보람이 있었어요.',date:'2026-10-18',likes:21}];
+let onlyFollow=false;
+function feed(){const f=data.feed||(data.feed={});f.posts=f.posts||[];f.likes=f.likes||{};f.comments=f.comments||{};f.follow=f.follow||{};f.hide=f.hide||{};f.block=f.block||{};return f}
+function toggle(o,k){if(o[k])delete o[k];else o[k]=true;keep('');drawFeed()}
+function post(x){const f=feed(),m=ALL.find(k=>k[0]===x.date),[us,them]=sc(m),d=el('div',null,'item post'),hd=el('div',null,'hd');
+hd.append(el('strong',x.user));if(!x.mine){const b=el('button',f.follow[x.user]?'팔로잉':'팔로우');b.setAttribute('aria-pressed',!!f.follow[x.user]);b.onclick=()=>toggle(f.follow,x.user);hd.append(b)}
+d.append(hd,el('small',`${x.date} 수원 ${us??'-'} : ${them??'-'} ${m[1]}`));
+(x.photos||[]).forEach(src=>{if(String(src).startsWith('data:image/')){const im=el('img');im.src=src;im.alt=x.user+'의 직관 사진';d.append(im)}});
+d.append(el('p',x.text));const a=el('div',null,'acts'),lk=el('button','좋아요 '+((x.likes||0)+(f.likes[x.id]?1:0)));lk.setAttribute('aria-pressed',!!f.likes[x.id]);lk.onclick=()=>toggle(f.likes,x.id);a.append(lk);
+if(!x.mine){const r=el('button','신고'),k=el('button','차단');r.onclick=()=>{toggle(f.hide,x.id);say('이 기기에서 숨겼어요. 시안이라 신고가 접수되지는 않아요')};k.onclick=()=>toggle(f.block,x.user);a.append(r,k)}d.append(a);
+(f.comments[x.id]||[]).forEach((c,i)=>{const w=el('p','나: '+c+' '),r=el('button','삭제');r.onclick=()=>{f.comments[x.id].splice(i,1);keep('댓글을 지웠어요');drawFeed()};w.append(r);d.append(w)});
+const fm=el('form'),inp=el('input'),ok=el('button','등록');inp.placeholder='댓글 달기';inp.setAttribute('aria-label',x.user+' 글에 댓글 달기');inp.maxLength=300;fm.append(inp,ok);
+fm.onsubmit=e=>{e.preventDefault();const t=inp.value.trim();if(!t)return;(f.comments[x.id]=f.comments[x.id]||[]).push(t);keep('댓글을 남겼어요');drawFeed()};d.append(fm);return d}
+function drawFeed(){const box=$('#feed'),f=feed();box.replaceChildren(el('h2','팬 피드'),el('p','화면 시안이에요. 글, 좋아요, 댓글, 팔로우는 이 기기에만 저장되고 다른 사람에게 보이지 않아요. 예시 팬은 실제 사람이 아니에요.','sub'));
+const sg=el('div',null,'seg');[[false,'전체'],[true,'팔로잉']].forEach(([v,t])=>{const b=el('button',t);b.setAttribute('aria-pressed',onlyFollow===v);b.onclick=()=>{onlyFollow=v;drawFeed()};sg.append(b)});box.append(sg);
+const mine=f.posts.map(date=>{const n=note(date);return{id:'me-'+date,user:'나',mine:true,date,text:n.memo,photos:n.photos}}).sort((a,b)=>b.date.localeCompare(a.date));
+const list=[...mine,...SAMPLE.filter(x=>!f.hide[x.id]&&!f.block[x.user])].filter(x=>!onlyFollow||x.mine||f.follow[x.user]);
+list.forEach(x=>box.append(post(x)));if(!list.length)box.append(el('p','아직 볼 글이 없어요. 전체에서 팬을 팔로우해 보세요.','sub'));
+if(Object.keys(f.block).length||Object.keys(f.hide).length){const u=el('button','숨긴 글과 차단 모두 해제','full');u.onclick=()=>{f.hide={};f.block={};keep('해제했어요');drawFeed()};box.append(u)}}
 function detail(){const m=ALL.find(x=>'#m-'+x[0]===location.hash);if(!m)return false;if(season!==m[0].slice(0,4))setSeason(m[0].slice(0,4));const[date,opp,us,them]=m,box=$('#detail'),n=note(date),g=data.games.find(x=>x.date===date&&x.place===placeOf(m)),st=status(date);box.replaceChildren();
 const back=el('button','목록으로');back.onclick=()=>{location.hash=lastList};box.append(back,el('h2',placeOf(m)==='원정'?opp+' vs 수원':'수원 vs '+opp),card(m));
 box.append(nearBtns(m[5]));
@@ -214,6 +236,8 @@ a.append(y,x);box.append(a,el('h2','사진'));
 const ph=el('div',null,'photos');n.photos.forEach((src,i)=>{const w=el('div'),im=el('img'),r=el('button','사진 삭제');if(String(src).startsWith('data:image/'))im.src=src;im.alt=opp+'전 사진 '+(i+1);r.onclick=()=>{n.photos.splice(i,1);store('사진을 삭제했어요')};w.append(im,r);ph.append(w)});box.append(ph);
 if(n.photos.length<3){const l=el('label','사진 추가 (경기당 3장까지)'),f=el('input');f.type='file';f.accept='image/*';f.onchange=()=>addPhoto(f.files[0],n);l.append(f);box.append(l)}
 const l=el('label','코멘트'),t=el('textarea');t.rows=4;t.value=g?g.memo:n.memo;t.oninput=()=>{n.memo=t.value;const h=data.games.find(k=>k.date===date&&k.place===placeOf(m));if(h)h.memo=t.value;keep('코멘트를 저장했어요')};l.append(t);box.append(l);
+const shared=feed().posts.includes(date),sb=el('button',shared?'팬 피드에서 내리기':'팬 피드에 올리기 (시안)','full'+(shared?'':' primary'));
+sb.onclick=()=>{const f=feed();if(f.posts.includes(date))f.posts=f.posts.filter(d=>d!==date);else{if(!n.memo.trim()&&!n.photos.length){say('사진이나 코멘트를 먼저 남겨 주세요');return}f.posts.push(date)}if(keep(shared?'피드에서 내렸어요':'이 기기의 팬 피드에 올렸어요'))detail()};box.append(sb);
 if(m[12]){box.append(el('h2',m[12]+'라운드 전체 경기'));const d=el('div',null,'item');R27[m[12]-1][2].forEach(([h,a])=>d.append(el('div',`${T27[h]}  vs  ${T27[a]}`,h===0||a===0?'res':'')));box.append(d)}return true}
 function addPhoto(file,n){if(!file)return;const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);n.photos.push(c.toDataURL('image/jpeg',.7));if(!keep('사진을 저장했어요'))n.photos.pop();detail()};im.onerror=()=>say('이 사진은 열 수 없어요. JPG나 PNG로 시도해 주세요.');im.src=url}
 function route(){if(detail()){tab('detail')}else{tab('add');sched()}scrollTo(0,0)}
