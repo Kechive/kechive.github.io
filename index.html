@@ -91,7 +91,7 @@ body[data-view=detail] .board,body[data-view=go] .board{display:none}
 .name .fav{background:none;color:inherit;padding:0 1px 3px;border-radius:0;border-bottom:3px solid #1145c4}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);padding:4px;border-radius:18px;margin-bottom:10px}
 .seg button{background:none;color:var(--sub)}.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(5,16,52,.12)}
-.seg.three{grid-template-columns:repeat(3,1fr)}.way ul{margin:6px 0 0;padding-left:18px}.way li{margin-bottom:6px}.way a{color:var(--blue);font-size:12px}
+#map{height:260px;border-radius:22px;overflow:hidden;background:var(--soft);margin-top:4px}#mapMsg{margin:6px 2px 12px}.seg.three{grid-template-columns:repeat(3,1fr)}.way ul{margin:6px 0 0;padding-left:18px}.way li{margin-bottom:6px}.way a{color:var(--blue);font-size:12px}
 .item.r{--rc:#46557f;overflow:hidden}
 </style>
 </head>
@@ -140,6 +140,7 @@ body[data-view=detail] .board,body[data-view=go] .board{display:none}
 <div class="item" id="locBox"><div class="res" id="locT" role="status">내 위치에서 출발</div><small id="locS">위치에 동의하면 현재 위치에서 가는 길을 열어요. 위치는 저장하지 않아요.</small><button type="button" id="locB" class="primary full">내 위치 사용</button></div>
 <label>출발지 직접 입력 (선택)<input id="from" placeholder="예: 강남역, 우리 집 근처 역" autocomplete="off"></label>
 <div class="seg" role="group" aria-label="이동 방법"><button type="button" data-mode="t">대중교통</button><button type="button" data-mode="c">자차</button></div>
+<div id="mapBox"><div id="map" role="region" aria-label="경기장 지도"></div><p id="mapMsg" class="sub" role="status"></p></div>
 <div id="way"></div>
 </div>
 <div id="eat" hidden>
@@ -165,7 +166,7 @@ let data={games:[],foods:[]},editing=null;
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.games)&&Array.isArray(s.foods))data=s}catch(e){}
 let timer;const say=t=>{$('#msg').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('#msg').textContent='',2600)};
 function store(ok){try{localStorage.setItem(KEY,JSON.stringify(data));say(ok)}catch(e){say('이 브라우저에서는 저장할 수 없어요. 백업 글을 만들어 보관하세요.')}render()}
-function tab(id){document.body.dataset.view=id;document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id))}
+function tab(id){document.body.dataset.view=id;document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));if(id==='go')drawMap()}
 function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
 function delBtn(arr,item){const b=el('button','삭제');b.onclick=()=>{if(b.textContent==='삭제'){b.textContent='한 번 더 누르면 삭제';return}arr.splice(arr.indexOf(item),1);if(editing===item)reset();store('삭제했어요')};return b}
 const result=g=>+g.us>+g.them?'승':+g.us<+g.them?'패':'무';
@@ -246,11 +247,28 @@ const WAY={
 '광주축구전용구장':near('광주 1호선 쌍촌역, 약 2.8km')};
 const AREA={"수원월드컵경기장":["수원","수원왕갈비|통닭거리 통닭","수원화성|화성행궁·행리단길|광교호수공원"],"서울월드컵경기장":["서울 마포 상암","망원시장 먹거리|마포갈비","하늘공원|문화비축기지"],"대전월드컵경기장":["대전 유성","칼국수|성심당 빵","유성온천 족욕체험장|국립중앙과학관"],"울산문수축구경기장":["울산","언양불고기","태화강 국가정원|울산대공원"],"강릉종합운동장":["강릉","초당순두부|장칼국수","경포해변|안목 커피거리|오죽헌"],"전주월드컵경기장":["전주","전주비빔밥|콩나물국밥","전주한옥마을|덕진공원"],"인천축구전용경기장":["인천 중구","차이나타운 짜장면|신포 닭강정","인천 차이나타운|개항장 거리|월미도"],"제주월드컵경기장":["제주 서귀포","흑돼지|갈치조림","천지연폭포|외돌개|서귀포매일올레시장"],"안양종합운동장":["안양","안양중앙시장 먹거리","안양예술공원"],"포항스틸야드":["포항","물회|과메기","영일대해수욕장|스페이스워크"],"부천종합운동장":["부천","부천자유시장 먹거리","한국만화박물관|상동호수공원"],"광주축구전용구장":["광주","송정 떡갈비|상추튀김","양림동 역사문화마을|국립아시아문화전당"],"수원종합운동장":["수원","수원왕갈비|통닭거리 통닭","수원화성|화성행궁·행리단길"],"대구iM뱅크파크":["대구","막창|납작만두","서문시장|김광석 다시그리기 길"],"파주스타디움":["파주","장단콩 요리","헤이리 예술마을|임진각"],"김해종합운동장":["김해","뒷고기","수로왕릉|가야테마파크"],"용인미르스타디움":["용인","백암순대","에버랜드|한국민속촌"],"창원축구센터":["창원","아귀찜","용지호수공원"],"아산 이순신종합운동장":["아산","온양온천전통시장 먹거리","현충사|외암민속마을"],"화성종합경기타운":["화성","바지락칼국수","융건릉|제부도"],"안산와스타디움":["안산","바지락칼국수|다문화거리 음식","대부도|안산 다문화거리"],"부산 구덕운동장":["부산 서구","돼지국밥|밀면","감천문화마을|자갈치시장"],"청주종합운동장":["청주","삼겹살거리","상당산성|수암골"],"천안종합운동장":["천안","호두과자|병천순대","독립기념관"],"김포솔터축구장":["김포","김포 맛집","애기봉평화생태공원|라베니체"],"목동운동장":["서울 양천","목동깨비시장 먹거리","안양천"],"성남 탄천종합운동장":["성남 분당","모란시장 먹거리","율동공원"],"순천팔마종합운동장":["순천","꼬막정식|웃장 국밥","순천만국가정원|순천만습지"]};
 let way='t',sub='trans',pos=null,asked=false;
+const KAKAO_KEY='6c63e05d1c426e0cdc7fc91ce355728c'; // JavaScript 키: 등록한 도메인에서만 동작
+let sdk=null,map=null,overlays=[];const spots={};
+function loadMap(){return sdk||(sdk=new Promise((ok,no)=>{const t=document.createElement('script');t.src=`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${KAKAO_KEY}&libraries=services&autoload=false`;t.onload=()=>window.kakao&&kakao.maps?kakao.maps.load(ok):no();t.onerror=no;document.head.append(t)}).catch(e=>{sdk=null;throw new Error('sdk')}))}
+const findSpot=n=>spots[n]?Promise.resolve(spots[n]):new Promise((ok,no)=>new kakao.maps.services.Places().keywordSearch(n,(r,st)=>{if(st!==kakao.maps.services.Status.OK||!r.length)return no(new Error('place'));ok(spots[n]={lat:+r[0].y,lng:+r[0].x,name:r[0].place_name})}));
+const km=(a,b)=>{const R=6371,d=Math.PI/180,x=Math.sin((b.lat-a.lat)*d/2)**2+Math.cos(a.lat*d)*Math.cos(b.lat*d)*Math.sin((b.lng-a.lng)*d/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const me=()=>{if(!pos)return null;const[lat,lng]=pos.split(',').map(Number);return{lat,lng}};
+function kakaoRoute(n){const a=$('#kroute'),from=$('#from').value.trim(),m=me(),d=spots[n];if(!a)return;
+if(!from&&m&&d){a.href=`https://map.kakao.com/link/from/${q('내 위치')},${m.lat},${m.lng}/to/${q(n)},${d.lat},${d.lng}`;a.textContent='카카오맵 길찾기 (내 위치 출발)'}}
+async function drawMap(){await new Promise(requestAnimationFrame);const box=$('#map');if(!box.offsetParent)return;const n=$('#stad').value,msg=$('#mapMsg');
+try{await loadMap();const d=await findSpot(n);if($('#stad').value!==n)return;
+const to=new kakao.maps.LatLng(d.lat,d.lng);if(!map)map=new kakao.maps.Map(box,{center:to,level:5});map.relayout();overlays.forEach(o=>o.setMap(null));
+const mark=(p,t)=>{const k=new kakao.maps.Marker({map,position:p,title:t}),l=new kakao.maps.CustomOverlay({map,position:p,yAnchor:2.6,content:(()=>{const e=el('div',t);e.style.cssText='background:#071437;color:#fff;font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap';return e})()});overlays.push(k,l)};
+mark(to,n);const m=me();
+if(m){const from=new kakao.maps.LatLng(m.lat,m.lng);mark(from,'내 위치');const line=new kakao.maps.Polyline({map,path:[from,to],strokeWeight:4,strokeColor:'#1145c4',strokeOpacity:.7,strokeStyle:'shortdash'});overlays.push(line);const b=new kakao.maps.LatLngBounds();b.extend(from);b.extend(to);map.setBounds(b,60,40,40,40);msg.textContent=`직선거리 약 ${km(m,d).toFixed(1)}km. 점선은 실제 이동 경로가 아니에요.`}
+else{map.setLevel(5);map.setCenter(to);msg.textContent='위치에 동의하면 내 위치도 함께 표시해요.'}
+box.hidden=false;kakaoRoute(n)}
+catch(e){box.hidden=true;msg.textContent=e.message==='place'?'이 경기장 위치를 지도에서 찾지 못했어요. 아래 길찾기를 이용하세요.':'지도를 불러오지 못했어요. 등록한 웹 주소에서 열었는지 확인하세요.'}}
 function locate(){asked=true;const fail=why=>{pos=null;$('#locT').textContent='위치를 받지 못했어요';$('#locS').textContent=why;$('#locB').textContent='다시 시도';drawWay()};
-if(!navigator.geolocation)return fail('이 화면은 위치 기능을 지원하지 않아요. 지도 앱에서 현재 위치를 선택하세요.');
+if(!navigator.geolocation)return fail('이 브라우저는 위치 기능을 지원하지 않아요. 지도 앱에서 현재 위치를 선택하세요.');
 $('#locT').textContent='위치 확인 중';
-navigator.geolocation.getCurrentPosition(r=>{pos=r.coords.latitude.toFixed(5)+','+r.coords.longitude.toFixed(5);$('#locT').textContent='현재 위치를 확인했어요';$('#locS').textContent=`오차 약 ${Math.round(r.coords.accuracy)}m. 구글 지도 길찾기의 출발지로 들어가요.`;$('#locB').textContent='위치 새로고침';drawWay()},
-e=>fail(e.code===1?'위치 권한이 꺼져 있거나 이 테스트 화면에서 막혀 있어요. 지도 앱에서 현재 위치를 선택하세요.':'잠시 후 다시 시도하거나 출발지를 직접 입력하세요.'),{enableHighAccuracy:true,timeout:8000,maximumAge:60000})}
+navigator.geolocation.getCurrentPosition(r=>{pos=r.coords.latitude.toFixed(5)+','+r.coords.longitude.toFixed(5);$('#locT').textContent='현재 위치를 확인했어요';$('#locS').textContent=`오차 약 ${Math.round(r.coords.accuracy)}m. 지도와 길찾기의 출발지로 사용해요.`;$('#locB').textContent='위치 새로고침';drawWay()},
+e=>fail(e.code===1?'위치 권한이 꺼져 있어요. 브라우저 설정에서 허용하거나 지도 앱에서 현재 위치를 선택하세요.':'잠시 후 다시 시도하거나 출발지를 직접 입력하세요.'),{enableHighAccuracy:true,timeout:8000,maximumAge:60000})}
 const homeStad='수원월드컵경기장';
 const stads=()=>[...new Set([homeStad,...ALL.map(m=>m[5])])];
 const q=encodeURIComponent;
@@ -274,14 +292,14 @@ else card.append(el('p',way==='t'?'확인한 대중교통 안내가 아직 없�
 box.append(card);
 const origin=from||pos||'';
 box.append(link('구글 지도 길찾기'+(origin&&!from?' (내 위치 출발)':''),`https://www.google.com/maps/dir/?api=1&destination=${q(n)}&travelmode=${way==='t'?'transit':'driving'}${origin?'&origin='+q(origin):''}`));
-box.append(link('카카오맵 길찾기',`https://map.kakao.com/?sName=${q(from)}&eName=${q(n)}`));
+const kl=link('카카오맵 길찾기',`https://map.kakao.com/?sName=${q(from)}&eName=${q(n)}`);kl.id='kroute';box.append(kl);kakaoRoute(n);if(sub==='trans')drawMap();
 box.append(link('네이버 지도에서 도착지로 찾기',`https://map.naver.com/p/search/${q(n)}`));
 if(way==='c')box.append(link('주변 주차장 찾기',`https://map.kakao.com/link/search/${q(n+' 주차장')}`))}
 function goStad(n,k='trans'){$('#stad').value=n;sub=k;if(k==='trans'&&!asked)locate();history.replaceState(null,'',location.pathname+location.search);sched();drawWay();tab('go');scrollTo(0,0)}
 function initWay(){stads().forEach(n=>{const opp=[...new Set(ALL.filter(m=>m[4]==='원정'&&m[5]===n).map(m=>m[1]))].join(', '),o=el('option',`${n} (${n===homeStad?'홈':opp+' 원정'})`);o.value=n;$('#stad').append(o)});
 $('#from').value=typeof data.from==='string'?data.from:'';
 $('#stad').onchange=drawWay;$('#locB').onclick=locate;$('#from').oninput=()=>{data.from=$('#from').value;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}drawWay()};
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{way=b.dataset.mode;drawWay()});document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{sub=b.dataset.sub;drawArea()});drawWay()}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{way=b.dataset.mode;drawWay()});document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{sub=b.dataset.sub;drawArea();if(sub==='trans')drawMap()});drawWay()}
 function render(){
 sched();if(!$('#detail').hidden)detail();
 const n=data.games.length,c={승:0,무:0,패:0};data.games.forEach(g=>c[result(g)]++);
