@@ -105,6 +105,18 @@ body[data-view=detail] .board,body[data-view=go] .board{display:none}
 #map{height:260px;border-radius:22px;overflow:hidden;background:var(--soft);margin-top:4px}#mapMsg{margin:6px 2px 12px}.seg.three{grid-template-columns:repeat(3,1fr)}.way ul{margin:6px 0 0;padding-left:18px}.way li{margin-bottom:6px}.way a{color:var(--blue);font-size:12px}
 .item.r{--rc:#46557f;overflow:hidden}
 .post .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}.post img{width:100%;border-radius:16px;margin-top:8px;display:block}.post p{margin:8px 0}.post button{padding:8px 12px;font-size:13px}.post .acts{display:flex;gap:6px;flex-wrap:wrap}.post button[aria-pressed=true]{background:var(--blue);color:#fff}.post form{display:flex;gap:6px;margin-top:8px}.post input{flex:1;font-size:16px}
+.cats{display:flex;gap:4px;overflow-x:auto;margin-bottom:8px}.cats button{flex:none;padding:8px 12px;font-size:13px;border-radius:999px}.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.board-list{list-style:none;margin:0 -14px;padding:0;background:var(--card);border-top:2px solid var(--ink)}
+.board-list li{border-bottom:1px solid var(--soft)}.board-list li>button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border-radius:0;padding:10px 14px}
+.board-list button[aria-current]{background:var(--soft)}.board-list .notice{background:var(--soft)}
+.score{flex:none;width:34px;text-align:center;font-size:13px;color:var(--sub)}.score.hot{color:var(--red);font-weight:900}
+.mid{min-width:0;display:block}.ttl{display:block;font-size:15px;font-weight:600;line-height:1.4}.ttl em{font-style:normal;font-size:12px;color:var(--blue);margin-right:6px}.ttl b{color:var(--red);font-size:12px;margin-left:4px}
+.meta{display:flex;flex-wrap:wrap;gap:0 10px;font-size:12px;font-weight:400;color:var(--sub)}
+.bar{display:flex;gap:6px;margin:10px 0}.bar form{display:flex;flex:1;gap:6px;min-width:0}.bar input,.cform input{flex:1;width:0;font-size:16px}.bar button,.cform button{flex:none;padding:10px 12px;font-size:13px}
+.view{background:var(--card);margin:8px -14px 16px;padding:14px;border-top:2px solid var(--ink);border-bottom:1px solid var(--soft)}.view .tag{color:var(--blue);font-weight:700}.view h3{margin:2px 0 4px;font-size:19px;line-height:1.35}.view header{border-bottom:1px solid var(--soft);padding-bottom:8px}
+.view .body{white-space:pre-line;min-height:80px;overflow-wrap:anywhere}.vote{display:flex;gap:8px;justify-content:center;margin:16px 0 8px}.vote button{min-width:104px}
+.tools{display:flex;gap:4px;justify-content:flex-end}.tools button,.chd button{background:none;color:var(--sub);font-size:12px;padding:4px 8px}.view h4{margin:12px 0 0;padding-bottom:6px;border-bottom:1px solid var(--ink)}
+.cmt{border-bottom:1px solid var(--soft);padding:8px 0}.chd{display:flex;justify-content:space-between;align-items:center}.cmt p{margin:2px 0;overflow-wrap:anywhere}.cform{display:flex;gap:6px;margin-top:10px}.back{padding:8px 14px;font-size:13px}
 body[data-view=feed] .board,body[data-view=comm] .board,body[data-view=my] .board{display:none}
 .av{width:36px;height:36px;border-radius:8px;background:var(--soft);flex:none;shape-rendering:crispEdges}.av.big{width:96px;height:96px;border-radius:18px}.who{display:flex;align-items:center;gap:8px;min-width:0}.sw{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}.sw button{width:40px;height:40px;padding:0}.sw button[aria-pressed=true]{outline:3px solid var(--blue);outline-offset:2px}
 #feed>.full{margin-bottom:10px}#fmap{scroll-margin-top:12px}.kmap{position:relative;width:100%;max-width:320px;margin:8px auto;aspect-ratio:320/570;background:#bfe6ff;border-radius:18px;box-shadow:inset 0 0 0 4px #8fd0f5}
@@ -435,19 +447,51 @@ const nick=field('닉네임',el('input'),m.nick),bio=field('한 줄 소개',el('
 f.append(el('button','저장','full primary'));f.onsubmit=e=>{e.preventDefault();m.nick=nick.value.trim();m.bio=bio.value.trim();m.team=team.value;keep('저장했어요');drawMy()};
 box.append(f,el('p','프로필은 내 계정에 저장돼요. 실명, 회사명, 연락처는 적지 마세요.','sub'))}
 const CATS=['자유','경기 이야기','원정 팁','질문'];
-const BOARD=[['c1','경기 이야기','올해 가장 기억에 남는 경기는?','저는 안산전 해트트릭이요. 여러분은 어떤 경기였나요?','예시 팬 03'],['c2','원정 팁','원정 갈 때 꼭 챙기는 것','우비랑 보조배터리는 항상 챙겨요.','예시 팬 07'],['c3','질문','첫 직관인데 좌석 어디가 좋을까요?','응원을 같이 하고 싶어요. 추천 부탁드려요.','예시 팬 12'],['c4','자유','다음 시즌 직관 목표','원정 다섯 곳 가보기가 목표예요.','예시 팬 21']].map(([id,cat,title,body,user])=>({id,cat,title,body,user}));
-let cat='전체',openId='';
-function comm(){const c=data.comm||(data.comm={});c.posts=c.posts||[];c.comments=c.comments||{};c.hide=c.hide||{};return c}
-function drawComm(){const box=$('#comm'),c=comm(),f=feed();box.replaceChildren(el('h2','커뮤니티'));
-const tabs=el('div',null,'act');['전체',...CATS].forEach(v=>{const b=el('button',v,cat===v?'primary':'');b.setAttribute('aria-pressed',cat===v);b.onclick=()=>{cat=v;drawComm()};tabs.append(b)});box.append(tabs);
-const d=el('details'),fm=el('form');d.append(el('summary','글쓰기'),fm);const sel=el('select');CATS.forEach(v=>sel.append(el('option',v)));const ti=el('input'),bo=el('textarea');ti.maxLength=40;bo.maxLength=1000;bo.rows=4;ti.required=bo.required=true;
-[['게시판',sel],['제목',ti],['내용',bo]].forEach(([t,i])=>{const l=el('label',t);l.append(i);fm.append(l)});fm.append(el('button','올리기','full primary'));
-fm.onsubmit=e=>{e.preventDefault();if(!ti.value.trim()||!bo.value.trim())return;c.posts.unshift({id:'m'+Date.now(),cat:sel.value,title:ti.value.trim(),body:bo.value.trim(),mine:true});cat='전체';if(keep('이 기기에 글을 올렸어요'))drawComm()};box.append(d);
-[...c.posts,...BOARD].filter(x=>(cat==='전체'||x.cat===cat)&&!c.hide[x.id]&&!f.block[x.user]).forEach(x=>{const it=el('div',null,'item'),cm=c.comments[x.id]||[],head=el('button',x.title+(cm.length?` (${cm.length})`:''),'full');head.style.textAlign='left';head.setAttribute('aria-expanded',openId===x.id);head.onclick=()=>{openId=openId===x.id?'':x.id;drawComm()};
-it.append(el('small',`${x.cat}, ${x.mine?me_().nick||'나':x.user}`),head);
-if(openId===x.id){it.append(el('p',x.body));cm.forEach(t=>it.append(el('p',(me_().nick||'나')+': '+t)));const cf=el('form'),i=el('input'),ok=el('button','댓글 등록');i.maxLength=300;i.setAttribute('aria-label','댓글');i.placeholder='댓글 달기';cf.className='row';cf.append(i,ok);cf.onsubmit=e=>{e.preventDefault();if(!i.value.trim())return;(c.comments[x.id]=c.comments[x.id]||[]).push(i.value.trim());keep('댓글을 남겼어요');drawComm()};it.append(cf);
-const act=el('div',null,'act');if(x.mine){const r=el('button','삭제');r.onclick=()=>{c.posts=c.posts.filter(y=>y.id!==x.id);keep('삭제했어요');drawComm()};act.append(r)}else{const r=el('button','신고'),k=el('button','차단');r.onclick=()=>{c.hide[x.id]=true;keep('');say('이 기기에서 숨겼어요. 시안이라 신고가 접수되지는 않아요');drawComm()};k.onclick=()=>{f.block[x.user]=true;keep('차단했어요');drawComm()};act.append(r,k)}it.append(act)}box.append(it)});
-box.append(el('p','화면 시안이에요. 글과 댓글은 나만 볼 수 있고, 예시 글은 테스트 데이터예요.','sub'))}
+const BOARD=[['c1','경기 이야기','올해 가장 기억에 남는 경기는?','저는 안산전 해트트릭이요. 여러분은 어떤 경기였나요?','예시 팬 03','2026-12-25T14:10',182,14],
+['c2','원정 팁','원정 갈 때 꼭 챙기는 것','우비랑 보조배터리는 항상 챙겨요.','예시 팬 07','2026-12-25T11:32',97,11],
+['c3','질문','첫 직관인데 좌석 어디가 좋을까요?','응원을 같이 하고 싶어요. 추천 부탁드려요.','예시 팬 12','2026-12-25T09:05',64,2],
+['c4','자유','다음 시즌 직관 목표','원정 다섯 곳 가보기가 목표예요.','예시 팬 21','2026-12-24T22:41',58,5],
+['c5','자유','유니폼 마킹 다들 누구로 하셨나요','올해는 처음으로 마킹해 보려고 해요.','예시 팬 05','2026-12-24T18:20',121,7],
+['c6','원정 팁','원정석 예매는 언제 하는 게 좋을까요','첫 원정이라 예매 시점이 궁금해요.','예시 팬 16','2026-12-23T20:02',76,3],
+['c7','경기 이야기','직관 승률 몇 퍼센트까지 나와 보셨어요?','저는 아직 기록을 모으는 중이에요.','예시 팬 09','2026-12-23T12:15',143,9],
+['c8','질문','비 오는 날 직관 준비물 뭐가 있을까요','우산은 못 쓴다고 들었어요.','예시 팬 30','2026-12-22T19:48',39,1]].map(([id,cat,title,body,user,at,views,up])=>({id,cat,title,body,user,at:Date.parse(at),views,up}));
+const NOTICE={id:'n1',cat:'공지',title:'게시판 이용 안내',body:'서로 다른 팀 팬도 함께 쓰는 곳이에요.\n비방·욕설, 다른 사람의 개인정보, 남의 사진이나 기사 전문은 올리지 마세요.\n실명, 회사명, 연락처는 적지 마세요.',user:'운영자',at:Date.parse('2026-12-25T00:00'),views:0,up:0};
+const HOT=10;
+let cat='전체',openId='',writing=false,query='',draft={cat:'자유',title:'',body:''};
+function comm(){const c=data.comm||(data.comm={});['comments','hide','votes','views'].forEach(k=>c[k]=c[k]||{});c.posts=c.posts||[];return c}
+function when(t){if(!t)return'';const d=new Date(t),z=n=>String(n).padStart(2,'0');return d.toDateString()===new Date().toDateString()?z(d.getHours())+':'+z(d.getMinutes()):z(d.getMonth()+1)+'.'+z(d.getDate())}
+function btn(t,fn,cls){const b=el('button',t,cls);b.type='button';b.onclick=fn;return b}
+function meta(list){const m=el('span',null,'meta');list.forEach(v=>m.append(el('span',v)));return m}
+function drawComm(){const box=$('#comm'),c=comm(),f=feed(),me=()=>me_().nick||'나';box.replaceChildren();
+const all=[...c.posts,...BOARD].filter(x=>!c.hide[x.id]&&!f.block[x.user]).map(x=>({...x,at:x.at||+String(x.id).slice(1)||0,who:x.mine?me():x.user,score:(x.up||0)+(c.votes[x.id]===1?1:0),seen:(x.views||0)+(c.views[x.id]||0),cm:c.comments[x.id]||[]})).sort((a,b)=>b.at-a.at);
+const open=id=>{openId=id;if(id){c.views[id]=(c.views[id]||0)+1;keep('')}drawComm();scrollTo(0,0)};
+if(writing){const fm=el('form'),sel=el('select'),ti=el('input'),bo=el('textarea');CATS.forEach(v=>sel.append(el('option',v)));sel.value=draft.cat;ti.value=draft.title;bo.value=draft.body;ti.maxLength=40;bo.maxLength=1000;bo.rows=10;ti.required=bo.required=true;
+sel.onchange=()=>draft.cat=sel.value;ti.oninput=()=>draft.title=ti.value;bo.oninput=()=>draft.body=bo.value;
+[['말머리',sel],['제목',ti],['내용',bo]].forEach(([t,i])=>{const l=el('label',t);l.append(i);fm.append(l)});
+const row=el('div',null,'row');row.append(btn('취소',()=>{writing=false;drawComm()}),el('button','올리기','primary'));fm.append(row);
+fm.onsubmit=e=>{e.preventDefault();if(!ti.value.trim()||!bo.value.trim())return;c.posts.unshift({id:'m'+Date.now(),cat:sel.value,title:ti.value.trim(),body:bo.value.trim(),mine:true});writing=false;cat='전체';query='';draft={cat:'자유',title:'',body:''};keep('이 기기에 글을 올렸어요');drawComm()};
+box.append(el('h2','글쓰기'),fm);return}
+const x=openId===NOTICE.id?{...NOTICE,who:NOTICE.user,score:0,seen:c.views.n1||0,cm:[]}:all.find(y=>y.id===openId);
+if(x){const v=el('article',null,'view'),hd=el('header');hd.append(el('h3',x.title),meta([x.who,when(x.at),'조회 '+x.seen]));
+v.append(el('small',x.cat,'tag'),hd,el('p',x.body,'body'));
+if(x.id!==NOTICE.id){const vote=el('div',null,'vote'),mine=c.votes[x.id]||0,set=n=>{c.votes[x.id]=mine===n?0:n;keep('');drawComm()};
+const u=btn('추천 '+x.score,()=>set(1),mine===1?'primary':''),d=btn('비추천'+(mine===-1?' 1':''),()=>set(-1),mine===-1?'primary':'');u.setAttribute('aria-pressed',mine===1);d.setAttribute('aria-pressed',mine===-1);vote.append(u,d);v.append(vote);
+const act=el('div',null,'tools');if(x.mine)act.append(btn('삭제',()=>{c.posts=c.posts.filter(y=>y.id!==x.id);openId='';keep('삭제했어요');drawComm()}));
+else act.append(btn('신고',()=>{c.hide[x.id]=true;openId='';keep('');say('이 기기에서 숨겼어요. 시안이라 신고가 접수되지는 않아요');drawComm()}),btn('차단',()=>{f.block[x.user]=true;openId='';keep('차단했어요');drawComm()}));v.append(act);
+v.append(el('h4','댓글 '+x.cm.length));const save=t=>{(c.comments[x.id]=c.comments[x.id]||[]).push({b:t,at:Date.now()});keep('댓글을 남겼어요');drawComm()};
+x.cm.forEach((t,n)=>{const o=typeof t==='string'?{b:t}:t,r=el('div',null,'cmt'),top=el('div',null,'chd');top.append(meta([me(),when(o.at)].filter(Boolean)),btn('삭제',()=>{c.comments[x.id].splice(n,1);keep('댓글을 삭제했어요');drawComm()}));r.append(top,el('p',o.b));v.append(r)});
+const cf=el('form',null,'cform'),i=el('input');i.maxLength=300;i.required=true;i.setAttribute('aria-label','댓글');i.placeholder='댓글을 입력하세요';cf.append(i,el('button','등록','primary'));cf.onsubmit=e=>{e.preventDefault();if(i.value.trim())save(i.value.trim())};v.append(cf)}
+box.append(btn('목록',()=>open(''),'back'),v)}
+const tabs=el('div',null,'cats');['전체','인기',...CATS].forEach(v=>{const b=btn(v,()=>{cat=v;openId='';drawComm()});b.setAttribute('aria-pressed',cat===v);tabs.append(b)});
+const bar=el('div',null,'bar'),sf=el('form'),q=el('input');q.type='search';q.value=query;q.placeholder='제목·내용 검색';q.setAttribute('aria-label','게시글 검색');sf.append(q,el('button','검색'));sf.onsubmit=e=>{e.preventDefault();query=q.value.trim();openId='';drawComm()};
+bar.append(sf,btn('글쓰기',()=>{writing=true;if(CATS.includes(cat))draft.cat=cat;drawComm();scrollTo(0,0)},'primary'));
+const ul=el('ul',null,'board-list');
+const line=(p,cls)=>{const li=el('li',null,cls),b=btn(null,()=>open(p.id)),mid=el('span',null,'mid'),t=el('span',null,'ttl');if(p.id!==NOTICE.id)t.append(el('em',p.cat));t.append(document.createTextNode(p.title));if(p.cm&&p.cm.length)t.append(el('b',`[${p.cm.length}]`));
+mid.append(t,meta(p.id===NOTICE.id?[p.user]:[p.who,when(p.at),'조회 '+p.seen]));b.append(el('span',p.id===NOTICE.id?'공지':String(p.score),'score'+(p.score>=HOT?' hot':'')),mid);if(p.id===openId)b.setAttribute('aria-current','true');li.append(b);ul.append(li)};
+if(cat==='전체'&&!query)line(NOTICE,'notice');
+const shown=all.filter(p=>(cat==='전체'||(cat==='인기'?p.score>=HOT:p.cat===cat))&&(!query||(p.title+' '+p.body).includes(query)));shown.forEach(p=>line(p));
+box.append(tabs,ul);if(!shown.length)box.append(el('p',query?`'${query}' 검색 결과가 없어요.`:'아직 글이 없어요. 첫 글을 남겨 보세요.','sub'));
+box.append(bar,el('p','화면 시안이에요. 내가 쓴 글과 댓글은 나만 볼 수 있고, 예시 글은 테스트 데이터예요. 추천 10개부터 인기글이에요.','sub'))}
 function detail(){const m=ALL.find(x=>'#m-'+x[0]===location.hash);if(!m)return false;if(season!==m[0].slice(0,4))setSeason(m[0].slice(0,4));const[date,opp,us,them]=m,box=$('#detail'),n=note(date),g=data.games.find(x=>x.date===date&&x.place===placeOf(m)),st=status(date);box.replaceChildren();
 const back=el('button','목록으로');back.onclick=()=>{location.hash=lastList};box.append(back,el('h2',placeOf(m)==='원정'?opp+' vs 수원':'수원 vs '+opp),card(m));
 box.append(nearBtns(m[5]));
@@ -583,7 +627,7 @@ s.games.forEach(g=>{if(!data.games.some(h=>JSON.stringify(h)===JSON.stringify(g)
 s.foods.forEach(g=>{if(!data.foods.some(h=>JSON.stringify(h)===JSON.stringify(g)))data.foods.push(g)});data.skip=[...new Set([...(data.skip||[]),...(Array.isArray(s.skip)?s.skip:[])])];data.plan=[...new Set([...(data.plan||[]),...(Array.isArray(s.plan)?s.plan:[])])];Object.entries(s.notes||{}).forEach(([k,v])=>{if(v&&Array.isArray(v.photos)&&!(data.notes||(data.notes={}))[k])data.notes[k]={memo:String(v.memo||''),photos:v.photos}});if(s.profile&&!data.profile)data.profile=s.profile;store('백업을 불러왔어요')}catch(e){say('백업 글을 그대로 붙여 넣었는지 확인해 주세요')}};
 function drawer(open){$('#drawer').classList.toggle('open',open);$('#veil').hidden=!open;$('#menuB').setAttribute('aria-expanded',open);if(open)$('#drawer button').focus()}
 $('#drawer').append(el('p','케카이브','brand'));
-Object.keys(MENU).forEach(main=>{$('#drawer').append(el('h3',GROUP[main]));MENU[main].forEach(([k,t])=>{const b=el('button',t);b.type='button';b.dataset.id=k;b.onclick=()=>{drawer(false);go(k)};$('#drawer').append(b)})});
+Object.keys(MENU).forEach(main=>{$('#drawer').append(el('h3',GROUP[main]));MENU[main].forEach(([k,t])=>{const b=el('button',t);b.type='button';b.dataset.id=k;b.onclick=()=>{drawer(false);if(k==='comm'){openId='';writing=false}go(k)};$('#drawer').append(b)})});
 $('#menuB').onclick=()=>drawer(true);$('#veil').onclick=()=>drawer(false);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#drawer').classList.contains('open')){drawer(false);$('#menuB').focus()}});
 initWay();reset();tab('add');render();addEventListener('hashchange',()=>{if(skipRoute){skipRoute=false;return}route()});route();initAuth();
