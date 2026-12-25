@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>수원 직관 다이어리</title>
+<meta name="claude:search" content="수원삼성 팬을 위한 직관 기록 앱. 경기 날짜, 상대, 스코어, 좌석, 한 줄 평을 남기고 직관 승률을 본다. 가는 길 링크와 나만의 맛집 목록도 있는 축구 다이어리.">
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/700.css" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f5fb;--card:#fff;--ink:#071437;--sub:#5b6785;--soft:#e7ebf6;--blue:#1145c4;--red:#d7263d;--glass:rgba(255,255,255,.72);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#050b1d;--card:#0e1833;--ink:#eef2ff;--sub:#9aa7ca;--soft:#1b2748;--blue:#4c7dff;--red:#ff5c70;--glass:rgba(20,32,66,.72)}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#050b1d;--card:#0e1833;--ink:#eef2ff;--sub:#9aa7ca;--soft:#1b2748;--blue:#4c7dff;--red:#ff5c70;--glass:rgba(20,32,66,.72)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+main{max-width:520px;margin:auto;padding:12px 14px 104px}
+h1{font-size:15px;font-weight:700;margin:0;opacity:.85}
+h2{font-size:19px;font-weight:800;letter-spacing:-.02em;margin:26px 0 10px}
+.board{position:relative;color:#fff;border-radius:30px;padding:20px 22px 18px;background:radial-gradient(120% 90% at 0 0,#5b8cff 0,transparent 55%),radial-gradient(90% 80% at 100% 100%,#c81e44 0,transparent 60%),#0a2472;overflow:hidden}
+.board:after{content:"";position:absolute;width:230px;height:230px;border:1.5px solid rgba(255,255,255,.18);border-radius:50%;right:-70px;top:-80px}
+.big{font:700 104px/1 "Barlow Condensed",Pretendard,sans-serif;margin-top:14px;letter-spacing:-.01em}
+.lab{font-size:13px;opacity:.8}#record{font-weight:700}
+#form{display:flex;gap:2px;height:34px;align-items:flex-end;margin-top:16px}
+#form i{flex:1;border-radius:3px;background:#fff;height:100%}
+#form i.무{height:62%;opacity:.55}#form i.패{height:36%;background:#ff8b99}#form i.n{height:12%;opacity:.3}
+#form i.at{box-shadow:0 0 0 2px #fff}
+.cap{font-size:12px;opacity:.75;margin-top:8px}
+nav{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(492px,calc(100% - 24px));display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px;border-radius:999px;background:var(--glass);backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);border:1px solid rgba(127,145,200,.25);box-shadow:0 14px 34px rgba(5,16,52,.22)}
+nav button{background:none;border-radius:999px;font-size:13px;font-weight:700;color:var(--sub);padding:12px 4px}
+button,input,select,textarea,.btn{font:inherit;color:var(--ink);background:var(--soft);border:0;border-radius:14px;padding:12px;min-width:0}
+button,.btn{cursor:pointer;font-weight:700}
+nav button[aria-selected=true],.primary{background:var(--blue);color:#fff}
+label{display:block;margin-bottom:12px;font-size:13px;color:var(--sub)}
+label input,label select,label textarea{display:block;width:100%;margin-top:4px;font-size:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+#msg{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));margin:0;background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:13px;width:max-content;max-width:92%}
+#msg:empty{display:none}
+.item{background:var(--card);border-radius:24px;padding:14px 14px 12px;margin-bottom:10px;overflow-wrap:anywhere}
+.item small{color:var(--sub);display:block;font-size:12px}
+.tap{cursor:pointer}.tap:active{transform:scale(.985)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.chip{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.chip.승{background:var(--blue);color:#fff}.chip.패{background:var(--red);color:#fff}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center;font-weight:700}
+.team{padding:10px 4px;border-radius:18px}
+.badge{width:44px;height:44px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;background:var(--soft);font-weight:800;font-size:12px}
+.mine{background:linear-gradient(160deg,#1c57e0,#0a2472);color:#fff;box-shadow:0 8px 18px rgba(17,69,196,.35)}
+.mine .badge{background:#fff;color:#0a2472;box-shadow:0 0 0 3px #d7263d}
+.score{font:700 46px/1 "Barlow Condensed",Pretendard,sans-serif;white-space:nowrap;padding:0 4px}
+.brief{font-size:12px;text-align:center;margin-top:10px;color:var(--sub)}
+.res{font-weight:800}.L{color:var(--red)}
+.act{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.act button{font-size:13px;padding:7px 12px}
+.btn{display:block;text-align:center;text-decoration:none;margin-bottom:8px}
+.full{width:100%}.sub{color:var(--sub);font-size:13px}
+#manual{margin:22px 0}#manual>summary{color:var(--sub);padding:8px 0;cursor:pointer}
+.photos img{max-width:100%;border-radius:20px;display:block;margin-bottom:6px}
+.photos>div{margin-bottom:12px}
+:focus-visible{outline:3px solid #ffb020;outline-offset:2px}
+[hidden]{display:none!important}
+body[data-view=detail] .board,body[data-view=go] .board{display:none}
+:root{--win:#1b5cff;--draw:#9a6700;--lose:#e0263f}
+.r승{--rc:var(--win)}.r무{--rc:var(--draw)}.r패{--rc:var(--lose)}
+.chip.승{background:var(--win);color:#fff}.chip.무{background:var(--draw);color:#fff}.chip.패{background:var(--lose);color:#fff}
+.top .chip.승,.top .chip.무,.top .chip.패{font-size:15px;padding:4px 14px}
+.team.mine{background:none;color:inherit;box-shadow:none}
+.mine .badge{background:#0a2472;color:#fff;box-shadow:none}
+.brief .goal{color:var(--ink)}
+#form i.승{background:#6f9bff}#form i.무{background:#ffc247;opacity:1}#form i.패{background:#ff7385}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:var(--card);border-radius:22px;padding:14px}
+.tile.wide{grid-column:1/-1}.tile strong{font-size:24px;font-weight:800}.tile span{font-size:13px}.tile small{font-size:12px;color:var(--sub);font-weight:400}
+.tile .bar{display:flex;gap:2px;width:100%;height:8px;border-radius:9px;overflow:hidden;margin:4px 0}
+.bar i.승{background:var(--win)}.bar i.무{background:var(--draw)}.bar i.패{background:var(--lose)}
+.vs{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:6px}
+.name{font-size:16px;font-weight:800;min-height:46px;display:flex;align-items:center;justify-content:center}
+.scorer{font-size:12px;font-weight:500;line-height:1.45;margin-top:2px}
+.score{display:flex;justify-content:center;gap:10px;min-height:46px;margin-bottom:8px}.score b.w{color:var(--rc)}
+.info{font-size:11px;font-weight:400;color:var(--sub);line-height:1.55}
+.events:empty{display:none}.events{margin-top:10px;padding-top:8px;border-top:1px solid color-mix(in srgb,var(--sub) 28%,transparent);font-size:12px;text-align:center}
+.events .red{font-weight:800}.events .red:before{content:"";display:inline-block;width:9px;height:12px;border-radius:2px;background:var(--lose);margin-right:6px;vertical-align:-1px}
+.top{align-items:flex-start;margin-bottom:8px}.top .when{color:var(--ink);font-weight:700}.top small{line-height:1.45}
+.name .fav{background:#1145c4;color:#fff;padding:5px 11px;border-radius:999px;white-space:nowrap}
+.name{min-height:42px}.score{min-height:42px;margin-bottom:4px}
+.item{border:1px solid color-mix(in srgb,var(--sub) 18%,transparent)}
+.item.r승,.item.r무,.item.r패{overflow:hidden;border:2px solid var(--rc)}
+.item[class*=" r"] .top,.item[class^="item r"] .top{margin:-14px -14px 14px;padding:8px 14px;background:var(--rc);color:#fff;align-items:center}
+.item .top small,.item .top .when{color:#fff}
+.item .top .chip{background:rgba(255,255,255,.22);color:#fff}
+.item .top .chip.승,.item .top .chip.무,.item .top .chip.패{display:inline-grid;place-items:center;width:37px;height:37px;padding:0;margin-left:4px;background:#fff;color:var(--rc);font-size:21px;font-weight:900;vertical-align:middle}
+.name .fav{background:none;color:inherit;padding:0 1px 3px;border-radius:0;border-bottom:3px solid #1145c4}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);padding:4px;border-radius:18px;margin-bottom:10px}
+.seg button{background:none;color:var(--sub)}.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(5,16,52,.12)}
+.seg.three{grid-template-columns:repeat(3,1fr)}.way ul{margin:6px 0 0;padding-left:18px}.way li{margin-bottom:6px}.way a{color:var(--blue);font-size:12px}
+.item.r{--rc:#46557f;overflow:hidden}
+</style>
+</head>
+<body>
+<main>
+<div class="board"><h1>수원 직관 다이어리</h1><div class="big" id="rate">–</div><div class="lab">내 직관 승률</div><div id="record">아직 기록이 없어요</div><div id="form" aria-hidden="true"></div><div class="cap">선택한 시즌 흐름. 파랑 승, 노랑 무, 빨강 패, 흰 테두리는 직관한 경기</div></div>
+<nav>
+<button data-tab="add">기록하기</button>
+<button data-tab="list">지난 직관</button>
+<button data-tab="go">교통·맛집</button>
+</nav>
+<p id="msg" role="status" class="sub"></p>
+
+<section id="add">
+<p class="sub">시즌 전체나 월을 고른 뒤 경기를 눌러 참석 여부, 사진, 코멘트를 남겨요. 2026 리그 32경기 자료는 나무위키 영문판을 옮긴 것이라 이름 표기가 다를 수 있어요.</p>
+<div id="sched"></div>
+<details id="manual"><summary>직접 기록 (목록에 없는 경기)</summary>
+<form id="f">
+<div class="row"><label>날짜<input type="date" name="date" required></label>
+<label>장소<select name="place"><option>홈</option><option>원정</option></select></label></div>
+<label>상대팀<input name="opp" required placeholder="예: FC서울"></label>
+<div class="row"><label>수원 득점<input type="number" name="us" min="0" inputmode="numeric" required></label>
+<label>상대 득점<input type="number" name="them" min="0" inputmode="numeric" required></label></div>
+<div class="row"><label>좌석<input name="seat"></label><label>오늘의 선수<input name="mom"></label></div>
+<label>한 줄 평<textarea name="memo" rows="2"></textarea></label>
+<button class="primary full" id="save">직관 저장</button>
+</form>
+</details>
+</section>
+
+<section id="detail" hidden></section>
+
+<section id="list" hidden>
+<div id="games"></div>
+<h2>백업</h2>
+<p class="sub">기록은 이 기기의 브라우저에만 저장돼요. 가끔 백업 글을 복사해 메모 앱에 보관하세요.</p>
+<textarea id="bk" class="full" rows="3" aria-label="백업 글"></textarea>
+<div class="act"><button id="exp">백업 글 만들기</button><button id="imp">백업 불러오기</button></div>
+</section>
+
+<section id="go" hidden>
+<h2 id="areaT">경기장 주변</h2>
+<label>경기장<select id="stad"></select></label>
+<div class="seg" role="group" aria-label="주변 정보"><button type="button" data-sub="trans">교통</button><button type="button" data-sub="eat">맛집·명소</button></div>
+<div id="trans">
+<div class="item" id="locBox"><div class="res" id="locT" role="status">내 위치에서 출발</div><small id="locS">위치에 동의하면 현재 위치에서 가는 길을 열어요. 위치는 저장하지 않아요.</small><button type="button" id="locB" class="primary full">내 위치 사용</button></div>
+<label>출발지 직접 입력 (선택)<input id="from" placeholder="예: 강남역, 우리 집 근처 역" autocomplete="off"></label>
+<div class="seg" role="group" aria-label="이동 방법"><button type="button" data-mode="t">대중교통</button><button type="button" data-mode="c">자차</button></div>
+<div id="way"></div>
+</div>
+<div id="eat" hidden>
+<h2>맛집</h2>
+<div id="eatL"></div>
+<h2>명소</h2>
+<div id="see"></div>
+<h2>내가 저장한 맛집</h2>
+<div id="foods"></div>
+<form id="ff">
+<label>가게 이름<input name="name" required></label>
+<label>메모<input name="note" placeholder="메뉴, 경기장에서 걸리는 시간"></label>
+<button class="primary full">이 경기장 맛집으로 추가</button>
+</form>
+</div>
+</section>
+<p class="sub" style="font-size:11px;margin-top:28px">개인이 만든 비공식 팬 앱이며 K리그, 수원 삼성 구단과 관련이 없어요. 2026 경기 자료는 <a style="color:inherit" target="_blank" rel="noopener" href="https://en.namu.wiki/w/%EC%88%98%EC%9B%90%20%EC%82%BC%EC%84%B1%20%EB%B8%94%EB%A3%A8%EC%9C%99%EC%A6%88/2026%EB%85%84/K%EB%A6%AC%EA%B7%B82">나무위키 영문판</a>을 옮긴 비영리 시험용이에요.</p>
+</main>
+<script>
+const KEY='suwonDiary';
+const $=s=>document.querySelector(s);
+let data={games:[],foods:[]},editing=null;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.games)&&Array.isArray(s.foods))data=s}catch(e){}
+let timer;const say=t=>{$('#msg').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('#msg').textContent='',2600)};
+function store(ok){try{localStorage.setItem(KEY,JSON.stringify(data));say(ok)}catch(e){say('이 브라우저에서는 저장할 수 없어요. 백업 글을 만들어 보관하세요.')}render()}
+function tab(id){document.body.dataset.view=id;document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id))}
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function delBtn(arr,item){const b=el('button','삭제');b.onclick=()=>{if(b.textContent==='삭제'){b.textContent='한 번 더 누르면 삭제';return}arr.splice(arr.indexOf(item),1);if(editing===item)reset();store('삭제했어요')};return b}
+const result=g=>+g.us>+g.them?'승':+g.us<+g.them?'패':'무';
+const M=[["2026-02-28","서울 이랜드",2,1,"","수원월드컵경기장","16:30",24071,"김용우","박현빈 41', 강현묵 73'","박재용 19'",""],["2026-03-07","파주",1,0,"원정","파주스타디움","14:00",12203,"최광호","김지현 70'","","쌀쌀함"],["2026-03-14","전남",2,0,"","수원월드컵경기장","14:00",17569,"박세진","정호연 35', 헤이스 71'","",""],["2026-03-21","김해",3,0,"원정","김해종합운동장","14:00",9431,"최광호","김지현 6', 헤이스 67', 박현빈 90+5'","",""],["2026-03-28","용인",1,0,"원정","용인미르스타디움","14:00",10619,"김희곤","페신 4'","",""],["2026-04-05","청주",0,0,"","수원월드컵경기장","14:00",15918,"안재훈","","",""],["2026-04-12","김포",0,1,"","수원월드컵경기장","14:00",14030,"김용우","","이시헌 88'",""],["2026-04-18","경남",1,0,"원정","창원축구센터","14:00",7023,"최규현","박지원 80'","",""],["2026-04-25","부산",3,2,"","수원월드컵경기장","14:00",16092,"김희곤","김도연 34'(PK), 강현묵 56', 헤이스 90+14'(PK)","김희승 72', 김준홍 75'(자책골)",""],["2026-05-03","수원FC",1,3,"원정","수원종합운동장","19:00",9312,"정동식","고승범 18'","하정우 49', 최기윤 70', 하정우 83'",""],["2026-05-09","대구",0,0,"","수원월드컵경기장","16:30",18693,"최광호","","",""],["2026-05-25","천안",3,2,"","수원월드컵경기장","16:30",16193,"박진호","송주훈 23', 일류첸코 73', 파울리뇨 90+7'","이상준 57', 이준호 86'",""],["2026-05-30","충남아산",1,2,"원정","아산 이순신종합운동장","16:30",8546,"정회수","헤이스 81'","박시후 53', 데니손 58'",""],["2026-06-06","화성",2,1,"원정","화성종합경기타운","19:30",15231,"조지음","강현묵 68', 일류첸코 90+8'","장민준 42'",""],["2026-07-04","성남",1,0,"","수원월드컵경기장","19:30",16775,"정동식","강현묵 21'","",""],["2026-07-11","안산",1,2,"원정","안산와스타디움","19:30",9952,"고민국","강성진 31'","리마 63', 김인성 83'",""],["2026-07-19","파주",0,0,"","수원월드컵경기장","19:30",11175,"정회수","","",""],["2026-07-25","부산",4,1,"원정","부산 구덕운동장","19:30",10193,"오현정","김도연 45+2', 일류첸코 53', 박현빈 77', 강현묵 90+4'","박혜성 36'",""],["2026-08-01","청주",2,2,"원정","청주종합운동장","19:30",6089,"서동환","헤이스 77', 헤이스 90+6'","가르시아 28', 정진우 52'",""],["2026-08-07","김해",1,0,"","수원월드컵경기장","20:00",10040,"박진호","고종현 57'","",""],["2026-08-15","수원FC",2,2,"","수원월드컵경기장","19:30",21153,"김희곤","페신 5', 고승범 62'","정승배 45+1', 구본철 49'",""],["2026-08-22","천안",1,0,"원정","천안종합운동장","19:30",13068,"고민국","루이스 56'","",""],["2026-08-29","김포",4,1,"원정","김포솔터축구장","19:30",7525,"김재홍","강성진 6', 브루노 실바 52', 두비츠카스 80', 강성진 90+13'","파울리뉴 66'",""],["2026-09-06","충남아산",2,0,"","수원월드컵경기장","19:00",13481,"안재훈","루이스 63'(PK), 페신 76'","",""],["2026-09-12","서울 이랜드",1,0,"원정","목동운동장","16:30",11077,"원명희","두비츠카스 9'","",""],["2026-10-11","안산",4,1,"","수원월드컵경기장","14:00",16924,"고민국","루이스 2', 루이스 27', 루이스 57', 상대 자책골 62'","류승완 69'",""],["2026-10-18","화성",3,2,"","수원월드컵경기장","14:00",13029,"김용우","강현묵 19', 상대 자책골 21', 김민우 45+7'","보이노비치 59', 전성진 73'","종일 폭우"],["2026-10-25","성남",2,0,"원정","성남 탄천종합운동장","14:00",9726,"박정호","강현묵 26', 상대 자책골 87'","",""],["2026-10-31","대구",2,2,"원정","대구iM뱅크파크","16:30",12230,"박진호","강현묵 45+2', 김주찬 73'","김강산 76', 세징야 82'",""],["2026-11-08","용인",2,0,"","수원월드컵경기장","14:00",23135,"조지음","두비츠카스 33', 르본 55'","","경기 전 눈"],["2026-11-21","경남",3,1,"","수원월드컵경기장","14:00",19291,"정회수","김주찬 20', 루이스 64', 루이스 71'(PK)","김현오 79'",""],["2026-11-29","전남",2,2,"원정","순천팔마종합운동장","14:00",8488,"김재홍","두비츠카스 37', 강현묵 70'","정강민 45+2', 호난 90+5'",""]];
+const placeOf=m=>m[4]||'홈';
+const T27=["수원 삼성", "서울", "대전", "울산", "강원", "전북", "인천", "제주", "안양", "포항", "부천", "광주", "수원FC", "대구"],ST27=["수원월드컵경기장", "서울월드컵경기장", "대전월드컵경기장", "울산문수축구경기장", "강릉종합운동장", "전주월드컵경기장", "인천축구전용경기장", "제주월드컵경기장", "안양종합운동장", "포항스틸야드", "부천종합운동장", "광주축구전용구장", "수원종합운동장", "대구iM뱅크파크"],R27=[["2027-02-27","14:00",[[0,13],[12,1],[2,11],[10,3],[4,9],[8,5],[6,7]]],["2027-03-06","14:00",[[8,0],[9,7],[6,10],[11,5],[4,12],[13,3],[2,1]]],["2027-03-13","14:00",[[0,3],[2,4],[5,1],[13,6],[7,12],[11,8],[9,10]]],["2027-03-20","14:00",[[0,11],[10,12],[13,9],[8,1],[2,7],[6,3],[4,5]]],["2027-03-27","14:00",[[6,0],[7,5],[4,8],[9,3],[2,10],[11,1],[13,12]]],["2027-04-03","14:00",[[0,1],[13,2],[3,12],[11,4],[5,10],[9,6],[7,8]]],["2027-04-10","14:00",[[0,9],[8,10],[11,7],[6,12],[13,5],[4,1],[2,3]]],["2027-04-17","14:00",[[4,0],[5,3],[2,6],[7,1],[13,8],[9,12],[11,10]]],["2027-04-24","14:00",[[12,0],[13,11],[10,1],[2,9],[8,3],[4,7],[6,5]]],["2027-05-01","16:30",[[0,7],[6,8],[9,5],[4,10],[11,3],[2,12],[13,1]]],["2027-05-08","16:30",[[2,0],[3,1],[13,4],[5,12],[11,6],[7,10],[9,8]]],["2027-05-15","16:30",[[10,0],[11,9],[8,12],[13,7],[6,1],[2,5],[4,3]]],["2027-05-22","16:30",[[0,5],[4,6],[7,3],[2,8],[9,1],[13,10],[11,12]]],["2027-05-29","16:30",[[13,0],[1,12],[11,2],[3,10],[9,4],[5,8],[7,6]]],["2027-06-05","19:30",[[0,8],[7,9],[10,6],[5,11],[12,4],[3,13],[1,2]]],["2027-06-12","19:30",[[3,0],[4,2],[1,5],[6,13],[12,7],[8,11],[10,9]]],["2027-06-19","19:30",[[11,0],[12,10],[9,13],[1,8],[7,2],[3,6],[5,4]]],["2027-07-03","19:30",[[0,6],[5,7],[8,4],[3,9],[10,2],[1,11],[12,13]]],["2027-07-10","19:30",[[1,0],[2,13],[12,3],[4,11],[10,5],[6,9],[8,7]]],["2027-07-17","19:30",[[9,0],[10,8],[7,11],[12,6],[5,13],[1,4],[3,2]]],["2027-07-24","19:30",[[0,4],[3,5],[6,2],[1,7],[8,13],[12,9],[10,11]]],["2027-07-31","19:30",[[0,12],[11,13],[1,10],[9,2],[3,8],[7,4],[5,6]]],["2027-08-07","19:30",[[7,0],[8,6],[5,9],[10,4],[3,11],[12,2],[1,13]]],["2027-08-14","19:30",[[0,2],[1,3],[4,13],[12,5],[6,11],[10,7],[8,9]]],["2027-08-21","19:30",[[0,10],[9,11],[12,8],[7,13],[1,6],[5,2],[3,4]]],["2027-08-28","19:30",[[5,0],[6,4],[3,7],[8,2],[1,9],[10,13],[12,11]]],["2027-09-04","16:30",[[13,0],[12,1],[11,2],[3,10],[4,9],[5,8],[6,7]]],["2027-09-11","16:30",[[8,0],[7,9],[6,10],[5,11],[12,4],[13,3],[1,2]]],["2027-09-18","16:30",[[0,3],[2,4],[1,5],[6,13],[7,12],[8,11],[9,10]]],["2027-09-25","16:30",[[11,0],[10,12],[9,13],[1,8],[2,7],[3,6],[4,5]]],["2027-10-02","14:00",[[0,6],[5,7],[4,8],[3,9],[10,2],[11,1],[12,13]]],["2027-10-09","14:00",[[0,1],[13,2],[12,3],[4,11],[5,10],[6,9],[7,8]]],["2027-10-16","14:00",[[9,0],[8,10],[7,11],[6,12],[13,5],[1,4],[2,3]]],["2027-10-23","14:00",[[0,4],[3,5],[2,6],[1,7],[8,13],[9,12],[10,11]]],["2027-10-30","14:00",[[12,0],[11,13],[10,1],[2,9],[3,8],[4,7],[5,6]]],["2027-11-06","14:00",[[0,7],[6,8],[5,9],[4,10],[11,3],[12,2],[13,1]]],["2027-11-13","14:00",[[0,2],[1,3],[13,4],[5,12],[6,11],[7,10],[8,9]]],["2027-11-20","14:00",[[10,0],[9,11],[8,12],[7,13],[1,6],[2,5],[3,4]]],["2027-11-27","14:00",[[0,5],[4,6],[3,7],[2,8],[9,1],[10,13],[11,12]]]];
+const M27=R27.map(([date,time,games],i)=>{const[h,a]=games.find(g=>g.includes(0)),home=h===0;return[date,T27[home?a:h],null,null,home?'':'원정',ST27[h],time,null,'','','','',i+1]});
+const M26=M.slice(),ALL=[...M26,...M27];
+let season='2026';
+const sc=m=>{if(m[2]!=null)return[m[2],m[3]];const g=data.games.find(x=>x.date===m[0]&&x.place===placeOf(m));return g?[+g.us,+g.them]:[null,null]};
+function setSeason(v){season=v;M.splice(0,M.length,...(v==='2027'?M27:M26))}
+const EV={'2026-03-07':['수원 김지현 페널티킥 실축'],'2026-03-14':['퇴장: 전남 선수 90+9\''],'2026-05-09':['수원 홍정호 골 취소 (파울)'],'2026-06-06':['화성 골 취소 (파울)'],'2026-07-04':['퇴장: 수원 모경빈 32\'','성남 골 취소 61\' (오프사이드)'],'2026-08-01':['수원 두비츠카스 추가시간 골 취소'],'2026-08-15':['수원FC 마테우스 바비 페널티킥 실축'],'2026-10-11':['루이스 페널티킥 실축 후 재차 득점'],'2026-11-08':['용인 골 취소 (오프사이드)']};
+function side(name,goals){const w=el('div',null,'side'),n=el('div',null,'name');n.append(el('span',name,name==='수원 삼성'?'fav':''));w.append(n);if(goals)goals.split(', ').forEach(g=>w.append(el('div',g,'scorer')));return w}
+function match(m){const[date,opp,,,,,,crowd,ref,g1,g2,weather]=m,[us,them]=sc(m),away=placeOf(m)==='원정',v=el('div',null,'vs'),mid=el('div',null,'mid'),score=el('div',null,'score');
+const num=(n,o)=>el('b',n==null?'-':String(n),n>o?'w':''),a=[side('수원 삼성',g1),num(us,them)],b=[side(opp,g2),num(them,us)],[L,R]=away?[b,a]:[a,b];
+score.append(L[1],el('span',':'),R[1]);mid.append(score);(crowd==null?['가상 일정']:[`관중 ${crowd.toLocaleString('ko-KR')}명`,'주심 '+ref,...(weather?['날씨 '+weather]:[])]).forEach(t=>mid.append(el('div',t,'info')));v.append(L[0],mid,R[0]);return v}
+function events(date){const d=el('div',null,'events');(EV[date]||[]).forEach(t=>d.append(el('div',t,t.startsWith('퇴장')?'red':'')));return d}
+const status=date=>data.games.some(g=>g.date===date&&g.place===placeOf(ALL.find(m=>m[0]===date)))?'참석':(data.skip||[]).includes(date)?'불참':'';
+const outcome=(us,them)=>us==null?'':us>them?'승':us<them?'패':'무';
+function card(m){const[date]=m,[us,them]=sc(m),o=outcome(us,them),d=el('div',null,'item r'+o),top=el('div',null,'top'),st=status(date),day=new Date(date+'T00:00').toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'});
+const tags=el('div');if(st)tags.append(el('span',st,'chip'),' ');if(o)tags.append(el('span',o,'chip '+o));const when=el('div');when.append(el('small',`${m[12]?m[12]+'R, ':''}${day} ${m[6]} ${placeOf(m)}`,'when'),el('small',m[5]));top.append(when,tags);d.append(top,match(m),events(date));return d}
+let lastList='';
+const period=()=>location.hash.startsWith('#p-')?location.hash.slice(3):'';
+const record=list=>{const c={승:0,무:0,패:0};list.forEach(m=>{const o=outcome(...sc(m));if(o)c[o]++});return c};
+function tile(key,title,list){const c=record(list),seen=list.filter(m=>status(m[0])==='참석').length,b=el('button',null,'tile'+(key==='all'?' wide':''));
+const bar=el('span',null,'bar');['승','무','패'].forEach(k=>{if(c[k]){const x=el('i',null,k);x.style.flex=c[k];bar.append(x)}});
+b.append(el('strong',title),el('span',`${list.length}경기`+(c.승+c.무+c.패?` ${c.승}승 ${c.무}무 ${c.패}패`:' 예정')),bar,el('small',seen?`직관 ${seen}경기`:'직관 기록 없음'));b.onclick=()=>location.hash='p-'+key;return b}
+function sched(){const box=$('#sched');box.replaceChildren();const key=period();
+if(!key){const sg=el('div',null,'seg');[['2026','2026 기록'],['2027','2027 가상']].forEach(([v,t])=>{const b=el('button',t);b.setAttribute('aria-pressed',season===v);b.onclick=()=>{setSeason(v);sched()};sg.append(b)});box.append(sg,el('h2',season==='2027'?'2027 시즌 (가상 일정)':'2026 시즌'));const g=el('div',null,'tiles');g.append(tile('all','전체',M));[...new Set(M.map(m=>+m[0].slice(5,7)))].sort((a,b)=>b-a).forEach(n=>g.append(tile(String(n),n+'월',M.filter(m=>+m[0].slice(5,7)===n))));box.append(g);
+if(season==='2027'){box.append(el('p','테스트용으로 만든 일정이에요. 실제 2027 일정과 달라요. 경기를 눌러 스코어를 넣고 참석을 누르면 결과가 반영돼요.','sub'));const c=el('button','2027 테스트 기록 모두 지우기','full');c.onclick=()=>{if(c.dataset.ok!=='1'){c.dataset.ok='1';c.textContent='한 번 더 누르면 2027 기록 삭제';return}const t=d=>String(d).startsWith('2027');data.games=data.games.filter(x=>!t(x.date));data.skip=(data.skip||[]).filter(k=>!t(k));data.plan=(data.plan||[]).filter(k=>!t(k));Object.keys(data.notes||{}).filter(t).forEach(k=>delete data.notes[k]);store('2027 기록을 지웠어요')};box.append(c)}}
+else{const back=el('button','시즌으로');back.onclick=()=>{location.hash=''};box.append(back);if(key!=='all')box.append(el('h2',key+'월'));let month='';[...M].reverse().filter(m=>key==='all'||+m[0].slice(5,7)===+key).forEach(m=>{const mm=+m[0].slice(5,7)+'월';if(key==='all'&&mm!==month){month=mm;box.append(el('h2',mm))}
+const d=card(m);d.classList.add('tap');d.tabIndex=0;d.setAttribute('role','button');d.setAttribute('aria-label',m[0]+' '+m[1]+'전 상세보기');const go=()=>{lastList=location.hash;location.hash='m-'+m[0]};d.onclick=go;d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};box.append(d)})}
+const f=$('#form');f.replaceChildren();M.forEach(m=>f.append(el('i',null,(outcome(...sc(m))||'n')+(status(m[0])==='참석'?' at':''))))}
+function keep(ok){try{localStorage.setItem(KEY,JSON.stringify(data));say(ok);return true}catch(e){say('저장 공간이 부족하거나 저장할 수 없어요. 사진을 줄여 주세요.');return false}}
+const note=date=>(data.notes||(data.notes={}))[date]||(data.notes[date]={memo:data.games.find(g=>g.date===date&&g.place===placeOf(ALL.find(m=>m[0]===date)))?.memo||'',photos:[]});
+function detail(){const m=ALL.find(x=>'#m-'+x[0]===location.hash);if(!m)return false;if(season!==m[0].slice(0,4))setSeason(m[0].slice(0,4));const[date,opp,us,them]=m,box=$('#detail'),n=note(date),g=data.games.find(x=>x.date===date&&x.place===placeOf(m)),st=status(date);box.replaceChildren();
+const back=el('button','목록으로');back.onclick=()=>{location.hash=lastList};box.append(back,el('h2',placeOf(m)==='원정'?opp+' vs 수원':'수원 vs '+opp),card(m));
+box.append(nearBtns(m[5]));
+box.append(el('h2','경기 후 기록'));
+let su,st2;if(us==null){const r=el('div',null,'row');su=el('input');st2=el('input');[[su,'수원 득점',g?.us],[st2,'상대 득점',g?.them]].forEach(([i,t,val])=>{i.type='number';i.min=0;i.value=val??'';const l=el('label',t);l.append(i);r.append(l)});if(placeOf(m)==='원정')r.append(r.firstChild);box.append(r)}
+const a=el('div',null,'row'),y=el('button','참석',st==='참석'?'primary':''),x=el('button','불참',st==='불참'?'primary':'');
+y.onclick=()=>{const a1=us??su.value,b1=them??st2.value;if(a1===''||b1===''){say('스코어를 먼저 입력하세요');return}data.skip=(data.skip||[]).filter(k=>k!==date);if(g){g.us=String(a1);g.them=String(b1)}else data.games.push({date,place:placeOf(m),opp,us:String(a1),them:String(b1),seat:'',mom:'',memo:n.memo});store('참석으로 기록했어요')};
+x.onclick=()=>{if(g){if(x.dataset.ok!=='1'){x.dataset.ok='1';x.textContent='한 번 더 누르면 참석 기록 삭제';return}data.games.splice(data.games.indexOf(g),1)}data.skip=[...new Set([...(data.skip||[]),date])];store('불참으로 표시했어요')};
+a.append(y,x);box.append(a,el('h2','사진'));
+const ph=el('div',null,'photos');n.photos.forEach((src,i)=>{const w=el('div'),im=el('img'),r=el('button','사진 삭제');if(String(src).startsWith('data:image/'))im.src=src;im.alt=opp+'전 사진 '+(i+1);r.onclick=()=>{n.photos.splice(i,1);store('사진을 삭제했어요')};w.append(im,r);ph.append(w)});box.append(ph);
+if(n.photos.length<3){const l=el('label','사진 추가 (경기당 3장까지)'),f=el('input');f.type='file';f.accept='image/*';f.onchange=()=>addPhoto(f.files[0],n);l.append(f);box.append(l)}
+const l=el('label','코멘트'),t=el('textarea');t.rows=4;t.value=g?g.memo:n.memo;t.oninput=()=>{n.memo=t.value;const h=data.games.find(k=>k.date===date&&k.place===placeOf(m));if(h)h.memo=t.value;keep('코멘트를 저장했어요')};l.append(t);box.append(l);
+if(m[12]){box.append(el('h2',m[12]+'라운드 전체 경기'));const d=el('div',null,'item');R27[m[12]-1][2].forEach(([h,a])=>d.append(el('div',`${T27[h]}  vs  ${T27[a]}`,h===0||a===0?'res':'')));box.append(d)}return true}
+function addPhoto(file,n){if(!file)return;const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);n.photos.push(c.toDataURL('image/jpeg',.7));if(!keep('사진을 저장했어요'))n.photos.pop();detail()};im.onerror=()=>say('이 사진은 열 수 없어요. JPG나 PNG로 시도해 주세요.');im.src=url}
+function route(){if(detail()){tab('detail')}else{tab('add');sched()}scrollTo(0,0)}
+const Y={t:'거리 정보: 야후 스포츠 K리그 경기장 기사',u:'https://ca.sports.yahoo.com/news/far-every-k-league-stadium-000000093.html'};
+const near=(x,more)=>({t:['가장 가까운 역: '+x,...(more||[])],ts:Y});
+const WAY={
+'수원월드컵경기장':{...near('신분당선 광교중앙역, 약 1.7km',['역에서는 걷기에 멀 수 있어 버스·택시 환승을 지도에서 확인하세요']),c:['주차 2,057면','경기일 요금(킥오프 3시간 전부터): 승용차 3,000원','주차 문의 031-259-2084','인기 경기는 일찍 만차될 수 있어요 (2025년 블로그 글 기준)'],cs:{t:'경기장 공식 주차 안내',u:'https://suwonworldcup.gg.go.kr/gg_worldcup_stadium/parking'}},
+'파주스타디움':{t:['경의중앙선 금촌역 하차','마을버스 032, 062, 064, 065, 066, 068','시내버스 9709, 9709A, 3, 17, 38, 90, 799'],c:['주소: 파주시 중앙로 160','서울에서: 서울문산고속도로 금촌IC, 또는 자유로 문발IC에서 56번 국도'],ts:{t:'파주시 오시는 길',u:'https://www.paju.go.kr/www/intropaju/intro_cityhall/intro_cityhall_03/intro_cityhall_03_13.jsp'}},
+'용인미르스타디움':{t:['용인경전철 명지대역 또는 전대·에버랜드역에서 마을버스·택시'],c:['주차 약 1,000대, 경기일 유료','시작 2시간 전 도착 권장'],ts:{t:'겟차 블로그 주차·접근성 글',u:'https://web.getcha.kr/blog/yongin-fc-stadium-parking-accessibility-guide-2026'}},
+'창원축구센터':near('창원중앙역, 약 3.4km'),
+'수원종합운동장':near('1호선 화서역, 약 2.9km'),
+'아산 이순신종합운동장':near('1호선 온양온천역, 약 2.8km'),
+'화성종합경기타운':near('향남역, 약 3.1km'),
+'안산와스타디움':near('4호선 고잔역, 약 600m'),
+'부산 구덕운동장':near('부산 1호선 서대신역, 약 600m'),
+'청주종합운동장':near('KTX 오송역, 약 16km',['오송역에서 502번 또는 511번 버스']),
+'천안종합운동장':near('1호선 천안역, 약 3.7km'),
+'김포솔터축구장':near('김포골드라인 마산역, 약 600m'),
+'목동운동장':{t:['5호선 오목교(목동운동장 앞)역']},
+'성남 탄천종합운동장':near('수인분당선 야탑역, 약 1.1km'),
+'대구iM뱅크파크':near('1호선 대구역, 약 1.5km'),
+'서울월드컵경기장':near('6호선 월드컵경기장역, 약 40m'),
+'대전월드컵경기장':near('대전 1호선 월드컵경기장역, 약 760m'),
+'울산문수축구경기장':near('KTX 울산역, 약 18km',['울산역에서 5004번 급행버스로 약 45분']),
+'강릉종합운동장':near('강릉역, 약 1.3km (도보 약 20분)'),
+'전주월드컵경기장':near('KTX 전주역, 약 12km',['버스는 환승이 필요해요']),
+'인천축구전용경기장':near('1호선 도원역, 약 280m'),
+'안양종합운동장':near('4호선 범계역, 약 1.9km'),
+'포항스틸야드':near('포항역, 약 12km',['305번 버스는 1시간 넘게 걸려요']),
+'부천종합운동장':near('7호선·서해선 부천종합운동장역, 약 160m'),
+'광주축구전용구장':near('광주 1호선 쌍촌역, 약 2.8km')};
+const AREA={"수원월드컵경기장":["수원","수원왕갈비|통닭거리 통닭","수원화성|화성행궁·행리단길|광교호수공원"],"서울월드컵경기장":["서울 마포 상암","망원시장 먹거리|마포갈비","하늘공원|문화비축기지"],"대전월드컵경기장":["대전 유성","칼국수|성심당 빵","유성온천 족욕체험장|국립중앙과학관"],"울산문수축구경기장":["울산","언양불고기","태화강 국가정원|울산대공원"],"강릉종합운동장":["강릉","초당순두부|장칼국수","경포해변|안목 커피거리|오죽헌"],"전주월드컵경기장":["전주","전주비빔밥|콩나물국밥","전주한옥마을|덕진공원"],"인천축구전용경기장":["인천 중구","차이나타운 짜장면|신포 닭강정","인천 차이나타운|개항장 거리|월미도"],"제주월드컵경기장":["제주 서귀포","흑돼지|갈치조림","천지연폭포|외돌개|서귀포매일올레시장"],"안양종합운동장":["안양","안양중앙시장 먹거리","안양예술공원"],"포항스틸야드":["포항","물회|과메기","영일대해수욕장|스페이스워크"],"부천종합운동장":["부천","부천자유시장 먹거리","한국만화박물관|상동호수공원"],"광주축구전용구장":["광주","송정 떡갈비|상추튀김","양림동 역사문화마을|국립아시아문화전당"],"수원종합운동장":["수원","수원왕갈비|통닭거리 통닭","수원화성|화성행궁·행리단길"],"대구iM뱅크파크":["대구","막창|납작만두","서문시장|김광석 다시그리기 길"],"파주스타디움":["파주","장단콩 요리","헤이리 예술마을|임진각"],"김해종합운동장":["김해","뒷고기","수로왕릉|가야테마파크"],"용인미르스타디움":["용인","백암순대","에버랜드|한국민속촌"],"창원축구센터":["창원","아귀찜","용지호수공원"],"아산 이순신종합운동장":["아산","온양온천전통시장 먹거리","현충사|외암민속마을"],"화성종합경기타운":["화성","바지락칼국수","융건릉|제부도"],"안산와스타디움":["안산","바지락칼국수|다문화거리 음식","대부도|안산 다문화거리"],"부산 구덕운동장":["부산 서구","돼지국밥|밀면","감천문화마을|자갈치시장"],"청주종합운동장":["청주","삼겹살거리","상당산성|수암골"],"천안종합운동장":["천안","호두과자|병천순대","독립기념관"],"김포솔터축구장":["김포","김포 맛집","애기봉평화생태공원|라베니체"],"목동운동장":["서울 양천","목동깨비시장 먹거리","안양천"],"성남 탄천종합운동장":["성남 분당","모란시장 먹거리","율동공원"],"순천팔마종합운동장":["순천","꼬막정식|웃장 국밥","순천만국가정원|순천만습지"]};
+let way='t',sub='trans',pos=null,asked=false;
+function locate(){asked=true;const fail=why=>{pos=null;$('#locT').textContent='위치를 받지 못했어요';$('#locS').textContent=why;$('#locB').textContent='다시 시도';drawWay()};
+if(!navigator.geolocation)return fail('이 화면은 위치 기능을 지원하지 않아요. 지도 앱에서 현재 위치를 선택하세요.');
+$('#locT').textContent='위치 확인 중';
+navigator.geolocation.getCurrentPosition(r=>{pos=r.coords.latitude.toFixed(5)+','+r.coords.longitude.toFixed(5);$('#locT').textContent='현재 위치를 확인했어요';$('#locS').textContent=`오차 약 ${Math.round(r.coords.accuracy)}m. 구글 지도 길찾기의 출발지로 들어가요.`;$('#locB').textContent='위치 새로고침';drawWay()},
+e=>fail(e.code===1?'위치 권한이 꺼져 있거나 이 테스트 화면에서 막혀 있어요. 지도 앱에서 현재 위치를 선택하세요.':'잠시 후 다시 시도하거나 출발지를 직접 입력하세요.'),{enableHighAccuracy:true,timeout:8000,maximumAge:60000})}
+const homeStad='수원월드컵경기장';
+const stads=()=>[...new Set([homeStad,...ALL.map(m=>m[5])])];
+const q=encodeURIComponent;
+function link(t,href){const a=el('a',t,'btn');a.href=href;a.target='_blank';a.rel='noopener';return a}
+const mapQ=x=>`https://map.naver.com/p/search/${q(x)}`;
+function places(box,items,region){items.forEach(x=>{box.append(link(x,mapQ(region+' '+x)))})}
+function nearBtns(n){const r=el('div',null,'row');[['trans','교통'],['eat','맛집·명소']].forEach(([k,t])=>{const b=el('button',t,'primary');b.onclick=()=>goStad(n,k);r.append(b)});return r}
+const dayText=d=>new Date(d+'T00:00').toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'});
+function drawArea(){const n=$('#stad').value,[region,foods,spots]=AREA[n]||[n,'',''];$('#areaT').textContent=region+' 주변';
+['trans','eat'].forEach(k=>$('#'+k).hidden=k!==sub);document.querySelectorAll('[data-sub]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sub===sub));
+const eat=$('#eatL');eat.replaceChildren(el('p','지역 대표 먹거리예요. 누르면 네이버 지도에서 가게를 찾아요.','sub'));places(eat,foods.split('|'),region);eat.append(link('경기장 근처 맛집 전체 검색',mapQ(n+' 맛집')));
+const see=$('#see');see.replaceChildren(el('p','지역 명소예요. 경기장에서 차로 이동해야 하는 곳도 있으니 거리를 확인하세요.','sub'));places(see,spots.split('|'),region);see.append(link('경기장 근처 가볼 만한 곳 검색',mapQ(n+' 가볼만한곳')));
+const fb=$('#foods');fb.replaceChildren();const mine=data.foods.filter(x=>(x.stad||homeStad)===n);
+if(!mine.length)fb.append(el('p','이 경기장에 저장한 맛집이 아직 없어요.','sub'));
+mine.forEach(x=>{const d=el('div',null,'item'),a=el('div',null,'act');d.append(el('div',x.name,'res'),el('small',x.note));a.append(delBtn(data.foods,x));d.append(a);fb.append(d)});}
+function drawWay(){drawArea();const n=$('#stad').value,w=WAY[n]||{},from=$('#from').value.trim(),box=$('#way');box.replaceChildren();
+document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===way));
+const card=el('div',null,'item way'),list=w[way],src=way==='t'?w.ts:(w.cs||w.ts);card.append(el('div',way==='t'?'대중교통':'자차·주차','res'));
+if(list){const u=el('ul');list.forEach(x=>u.append(el('li',x)));card.append(u);if(src){const a=el('a','출처: '+src.t);a.href=src.u;a.target='_blank';a.rel='noopener';card.append(a)}}
+else card.append(el('p',way==='t'?'확인한 대중교통 안내가 아직 없어요. 아래 길찾기를 이용하세요.':'확인한 주차 안내가 아직 없어요. 지도와 구단 공지를 확인하세요.','sub'));
+box.append(card);
+const origin=from||pos||'';
+box.append(link('구글 지도 길찾기'+(origin&&!from?' (내 위치 출발)':''),`https://www.google.com/maps/dir/?api=1&destination=${q(n)}&travelmode=${way==='t'?'transit':'driving'}${origin?'&origin='+q(origin):''}`));
+box.append(link('카카오맵 길찾기',`https://map.kakao.com/?sName=${q(from)}&eName=${q(n)}`));
+box.append(link('네이버 지도에서 도착지로 찾기',`https://map.naver.com/p/search/${q(n)}`));
+if(way==='c')box.append(link('주변 주차장 찾기',`https://map.kakao.com/link/search/${q(n+' 주차장')}`))}
+function goStad(n,k='trans'){$('#stad').value=n;sub=k;if(k==='trans'&&!asked)locate();history.replaceState(null,'',location.pathname+location.search);sched();drawWay();tab('go');scrollTo(0,0)}
+function initWay(){stads().forEach(n=>{const opp=[...new Set(ALL.filter(m=>m[4]==='원정'&&m[5]===n).map(m=>m[1]))].join(', '),o=el('option',`${n} (${n===homeStad?'홈':opp+' 원정'})`);o.value=n;$('#stad').append(o)});
+$('#from').value=typeof data.from==='string'?data.from:'';
+$('#stad').onchange=drawWay;$('#locB').onclick=locate;$('#from').oninput=()=>{data.from=$('#from').value;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}drawWay()};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{way=b.dataset.mode;drawWay()});document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{sub=b.dataset.sub;drawArea()});drawWay()}
+function render(){
+sched();if(!$('#detail').hidden)detail();
+const n=data.games.length,c={승:0,무:0,패:0};data.games.forEach(g=>c[result(g)]++);
+$('#rate').textContent=n?Math.round(c.승/n*100)+'%':'0%';
+$('#record').textContent=n?`${n}경기 ${c.승}승 ${c.무}무 ${c.패}패`:'아직 기록이 없어요';
+const box=$('#games');box.replaceChildren();
+if(!n)box.append(el('p','첫 직관을 기록하면 여기에 쌓여요.','sub'));
+[...data.games].sort((a,b)=>String(b.date).localeCompare(a.date)).forEach(g=>{
+const d=el('div',null,'item'),r=result(g);
+d.append(el('div',`${r}  수원 ${g.us} : ${g.them} ${g.opp}`,'res'+(r==='패'?' L':'')),el('small',[g.date,g.place,g.seat&&'좌석 '+g.seat,g.mom&&'오늘의 선수 '+g.mom].filter(Boolean).join(', ')));
+if(g.memo)d.append(el('div',g.memo));
+const a=el('div',null,'act'),e=el('button','고치기');
+e.onclick=()=>{editing=g;for(const x of $('#f').elements)if(x.name)x.value=g[x.name]??'';$('#save').textContent='수정 저장';tab('add');$('#manual').open=true;$('#manual').scrollIntoView()};
+a.append(e,delBtn(data.games,g));d.append(a);box.append(d)});
+if($('#stad').value)drawArea()}
+function reset(){editing=null;$('#f').reset();const t=new Date();$('#f').date.value=new Date(t-t.getTimezoneOffset()*6e4).toISOString().slice(0,10);$('#save').textContent='직관 저장'}
+$('#f').onsubmit=e=>{e.preventDefault();const g=Object.fromEntries(new FormData(e.target));if(editing)Object.assign(editing,g);else data.games.push(g);reset();tab('list');store('직관을 저장했어요')};
+$('#ff').onsubmit=e=>{e.preventDefault();data.foods.push({...Object.fromEntries(new FormData(e.target)),stad:$('#stad').value});e.target.reset();store('맛집을 추가했어요')};
+$('#exp').onclick=()=>{$('#bk').value=JSON.stringify(data);$('#bk').select();say('백업 글을 길게 눌러 복사하세요')};
+$('#imp').onclick=()=>{try{const s=JSON.parse($('#bk').value),ok=a=>Array.isArray(a)&&a.every(x=>x&&typeof x==='object');if(!ok(s.games)||!ok(s.foods))throw 0;
+s.games.forEach(g=>{if(!data.games.some(h=>JSON.stringify(h)===JSON.stringify(g)))data.games.push(g)});
+s.foods.forEach(g=>{if(!data.foods.some(h=>JSON.stringify(h)===JSON.stringify(g)))data.foods.push(g)});data.skip=[...new Set([...(data.skip||[]),...(Array.isArray(s.skip)?s.skip:[])])];data.plan=[...new Set([...(data.plan||[]),...(Array.isArray(s.plan)?s.plan:[])])];Object.entries(s.notes||{}).forEach(([k,v])=>{if(v&&Array.isArray(v.photos)&&!(data.notes||(data.notes={}))[k])data.notes[k]={memo:String(v.memo||''),photos:v.photos}});store('백업을 불러왔어요')}catch(e){say('백업 글을 그대로 붙여 넣었는지 확인해 주세요')}};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{say('');history.replaceState(null,'',location.pathname+location.search);sched();tab(b.dataset.tab);scrollTo(0,0)});
+initWay();reset();tab('add');render();addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
