@@ -103,9 +103,12 @@ body[data-view=feed] .board,body[data-view=comm] .board,body[data-view=my] .boar
 .kmap span{position:absolute;inset:auto 0 0;padding:2px 1px;font-size:9px;line-height:1.2;color:#fff;background:rgba(59,42,26,.85)}
 .kmap button[aria-pressed=true]{border-color:#ffd83d;box-shadow:0 0 0 3px #3b2a1a,0 0 0 7px #ffd83d;z-index:2}
 .post.item{padding:12px 0 12px}.post>*{margin-left:14px;margin-right:14px}.post>img{margin:10px 0 8px;width:100%;aspect-ratio:1;object-fit:cover;border-radius:0}
+body.locked main{display:none}
+#gate{max-width:420px;margin:auto;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:24px 20px;text-align:center}#gate[hidden]{display:none}#gate h1{font-size:26px;opacity:1;margin:14px 0 6px}#gate .av{margin:0 auto}#gate button{width:100%;margin-bottom:8px}
 </style>
 </head>
 <body>
+<div id="gate" hidden></div>
 <main>
 <div id="subnav" class="seg" role="group" aria-label="하위 메뉴"></div>
 <div class="board"><h1>수원 직관 다이어리</h1><div class="big" id="rate">–</div><div class="lab">내 직관 승률</div><div id="record">아직 기록이 없어요</div><div id="form" aria-hidden="true"></div><div class="cap">선택한 시즌 흐름. 파랑 승, 노랑 무, 빨강 패, 흰 테두리는 직관한 경기</div></div>
@@ -295,21 +298,32 @@ R(4,5,1,1,'#222');R(7,5,1,1,'#222');R(5,7,2,1,'#a33');return g}
 const SB_URL='https://prowpnmrfkjxgunvbgur.supabase.co',SB_KEY='sb_publishable_9FIGkt80Hgp3qeL8l_HBHg_VO6e4wNT';
 const LIVE=location.protocol==='https:'&&location.hostname==='tricolor-kleague.github.io';
 let sb=null,user=null,authFail=false;
-function initAuth(){if(!LIVE)return;const q_=new URLSearchParams(location.search),back=q_.has('code')||q_.has('error');
-const sc_=document.createElement('script');sc_.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
-sc_.onerror=()=>{authFail=true;if(document.body.dataset.view==='my')drawMy()};
-sc_.onload=async()=>{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce'}});
-sb.auth.onAuthStateChange((e,se)=>{user=se&&se.user||null;if(document.body.dataset.view==='my')drawMy()});
-const{data:d}=await sb.auth.getSession();user=d.session&&d.session.user||null;
-if(back){history.replaceState(null,'',location.pathname);tab('my');say(user?'로그인했어요':'로그인하지 못했어요. 설정을 확인해 주세요')}
-else if(document.body.dataset.view==='my')drawMy()};
+function initAuth(){gate();if(!LIVE)return;const q_=new URLSearchParams(location.search),back=q_.has('code')||q_.has('error');
+const fail=()=>{authFail=true;checking=false;gate()};
+const sc_=document.createElement('script');sc_.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';sc_.onerror=fail;
+sc_.onload=async()=>{try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce'}});
+sb.auth.onAuthStateChange((e,se)=>{user=se&&se.user||null;if(checking)return;gate();if(user&&document.body.dataset.view==='my')drawMy()});
+const{data:d}=await sb.auth.getSession();user=d.session&&d.session.user||null;checking=false;
+if(back){history.replaceState(null,'',location.pathname);if(!user)gateNote='로그인하지 못했어요. 시험 사용자로 등록한 계정인지 확인해 주세요.'}
+gate();if(back&&user){go('add');say('로그인했어요')}}catch(e){fail()}};
 document.head.append(sc_)}
+function loginButtons(box,tell){[['구글로 시작하기','#fff','#1f1f1f',true],['카카오 (준비 중)','#fee500','#191919'],['네이버 (준비 중)','#03c75a','#fff']].forEach(([t,bg,fg,google])=>{const b=el('button',t,'full');b.type='button';b.style.cssText=`background:${bg};color:${fg};margin-bottom:8px;border:1px solid rgba(0,0,0,.12)`;
+b.onclick=async()=>{if(!google){tell('아직 연결 전이에요');return}if(!LIVE){tell('로그인은 GitHub 주소에서만 할 수 있어요');return}if(!sb){tell('잠시 후 다시 눌러 주세요');return}
+const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)tell('로그인을 시작하지 못했어요')};box.append(b)})}
+// 첫 화면: 로그인해야 앱을 이용할 수 있음 (PC 파일 등 미리보기에서는 둘러보기 허용)
+let checking=LIVE,gateNote='',preview=false;try{preview=!LIVE&&sessionStorage.getItem('preview')==='1'}catch(e){}
+function gate(){const g=$('#gate'),open=!!user||preview,was=document.body.classList.contains('locked');document.body.classList.toggle('locked',!open);g.hidden=open;
+if(open){if(was&&document.body.dataset.view)tab(document.body.dataset.view);return}g.replaceChildren();
+g.append(avatar({skin:0,hair:0,shirt:0,style:0},'big'),el('h1','수원 직관 다이어리'),el('p','직관을 기록하고 팬들과 나눠요.','sub'));
+const m=el('p',gateNote,'sub');m.setAttribute('role','status');
+if(authFail){const r=el('button','다시 시도','primary');r.onclick=()=>location.reload();g.append(el('p','로그인 기능을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'),r);return}
+if(checking){g.append(el('p','로그인 상태를 확인하고 있어요.','sub'));return}
+loginButtons(g,t=>{gateNote=t;m.textContent=t});g.append(m,el('p','시험 운영 중이라 등록된 사람만 로그인할 수 있어요. 로그인하면 구글 계정의 이메일과 이름이 로그인 서버(Supabase, 서울)에 저장돼요.','sub'));
+if(!LIVE){const b=el('button','로그인 없이 미리보기');b.onclick=()=>{preview=true;try{sessionStorage.setItem('preview','1')}catch(e){}gate()};g.append(b)}}
 function loginBox(box){box.append(el('h2','간편로그인'));
 if(user){box.append(el('p','구글 계정으로 로그인했어요.','res'));const o=el('button','로그아웃','full');o.type='button';o.onclick=async()=>{await sb.auth.signOut();say('로그아웃했어요')};box.append(o);return}
-[['구글로 시작하기','#fff','#1f1f1f',true],['카카오 (준비 중)','#fee500','#191919'],['네이버 (준비 중)','#03c75a','#fff']].forEach(([t,bg,fg,google])=>{const b=el('button',t,'full');b.type='button';b.style.cssText=`background:${bg};color:${fg};margin-bottom:8px;border:1px solid rgba(0,0,0,.12)`;
-b.onclick=async()=>{if(!google){say('아직 연결 전이에요');return}if(!LIVE){say('로그인은 GitHub 주소에서만 할 수 있어요');return}if(!sb){say(authFail?'로그인 기능을 불러오지 못했어요':'잠시 후 다시 눌러 주세요');return}
-const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)say('로그인을 시작하지 못했어요')};box.append(b)});
-box.append(el('p','시험 단계예요. 로그인하면 구글 계정의 이메일과 이름이 로그인 서버(Supabase, 서울)에 저장돼요. 직관 기록과 글은 아직 이 기기에만 있어요.','sub'))}
+loginButtons(box,say);
+box.append(el('p','미리보기 화면이에요. 로그인은 GitHub 주소에서 할 수 있어요.','sub'))}
 function drawMy(){const box=$('#me'),m=me_(),c=record(ALL.filter(x=>status(x[0])==='참석')),games=data.games.length,n=c.승+c.무+c.패;box.replaceChildren(el('h2','내 프로필'));
 const card=el('div',null,'item'),who=el('div',null,'who'),t=el('div');t.append(el('strong',m.nick||'닉네임을 정해 주세요'),el('small',[m.team&&'응원팀 '+m.team,m.bio].filter(Boolean).join(', ')));who.append(avatar(m.av,'big'),t);card.append(who,el('p',`직관 ${games}경기, 팬피드 글 ${feed().posts.length}개, 팔로잉 ${Object.keys(feed().follow).length}명`+(n?`, 일정 경기 직관 ${c.승}승 ${c.무}무 ${c.패}패`:''),'sub'));box.append(card);
 loginBox(box);
