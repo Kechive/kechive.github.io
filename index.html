@@ -14,7 +14,7 @@
 :root[data-theme=dark]{color-scheme:dark;--bg:#050b1d;--card:#0e1833;--ink:#eef2ff;--sub:#9aa7ca;--soft:#1b2748;--blue:#4c7dff;--red:#ff5c70;--glass:rgba(20,32,66,.72)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;word-break:keep-all}
-main{max-width:520px;margin:auto;padding:12px 14px 104px}
+main{max-width:520px;margin:auto;padding:12px 14px 40px}
 h1{font-size:15px;font-weight:700;margin:0;opacity:.85}
 h2{font-size:19px;font-weight:800;letter-spacing:-.02em;margin:26px 0 10px}
 .board{position:relative;color:#fff;border-radius:30px;padding:20px 22px 18px;background:radial-gradient(120% 90% at 0 0,#5b8cff 0,transparent 55%),radial-gradient(90% 80% at 100% 100%,#c81e44 0,transparent 60%),#0a2472;overflow:hidden}
@@ -26,15 +26,26 @@ h2{font-size:19px;font-weight:800;letter-spacing:-.02em;margin:26px 0 10px}
 #form i.무{height:62%;opacity:.55}#form i.패{height:36%;background:#ff8b99}#form i.n{height:12%;opacity:.3}
 #form i.at{box-shadow:0 0 0 2px #fff}
 .cap{font-size:12px;opacity:.75;margin-top:8px}
-nav{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(492px,calc(100% - 24px));display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px;border-radius:999px;background:var(--glass);backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);border:1px solid rgba(127,145,200,.25);box-shadow:0 14px 34px rgba(5,16,52,.22)}
-nav button{background:none;border-radius:999px;font-size:13px;font-weight:700;color:var(--sub);padding:12px 4px}
+.appbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;display:flex;align-items:center;gap:8px;margin:-12px -14px 12px;padding:8px 10px;background:var(--bg)}
+.appbar strong{font-size:18px;font-weight:800;letter-spacing:-.02em}
+#menuB{width:44px;height:44px;padding:11px;background:none;display:flex;flex-direction:column;justify-content:space-between}
+#menuB i{display:block;height:3px;border-radius:2px;background:var(--ink)}
+#veil{position:fixed;inset:0;z-index:7;background:rgba(7,20,55,.45)}
+#drawer{position:fixed;z-index:8;top:0;bottom:0;left:0;width:min(280px,80vw);overflow-y:auto;background:var(--card);border-radius:0 24px 24px 0;box-shadow:0 0 40px rgba(5,16,52,.25);padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-105%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s}
+#drawer.open{transform:none;visibility:visible;transition:transform .22s ease}
+#drawer .brand{font-size:20px;font-weight:800;margin:4px 12px 12px}
+#drawer h3{font-size:12px;color:var(--sub);margin:18px 12px 4px}
+#drawer button{display:block;width:100%;text-align:left;background:none;font-size:16px;padding:13px 12px}
+#drawer button[aria-current=page]{background:var(--blue);color:#fff}
+body.locked #drawer,body.locked #veil{display:none}
+@media(prefers-reduced-motion:reduce){#drawer,#drawer.open{transition:none}}
 button,input,select,textarea,.btn{font:inherit;color:var(--ink);background:var(--soft);border:0;border-radius:14px;padding:12px;min-width:0}
 button,.btn{cursor:pointer;font-weight:700}
-nav button[aria-selected=true],.primary{background:var(--blue);color:#fff}
+.primary{background:var(--blue);color:#fff}
 label{display:block;margin-bottom:12px;font-size:13px;color:var(--sub)}
 label input,label select,label textarea{display:block;width:100%;margin-top:4px;font-size:16px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
-#msg{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));margin:0;background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:13px;width:max-content;max-width:92%}
+#msg{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));margin:0;background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:13px;width:max-content;max-width:92%}
 #msg:empty{display:none}
 .item{background:var(--card);border-radius:24px;padding:14px 14px 12px;margin-bottom:10px;overflow-wrap:anywhere}
 .item small{color:var(--sub);display:block;font-size:12px}
@@ -94,8 +105,8 @@ body[data-view=detail] .board,body[data-view=go] .board{display:none}
 #map{height:260px;border-radius:22px;overflow:hidden;background:var(--soft);margin-top:4px}#mapMsg{margin:6px 2px 12px}.seg.three{grid-template-columns:repeat(3,1fr)}.way ul{margin:6px 0 0;padding-left:18px}.way li{margin-bottom:6px}.way a{color:var(--blue);font-size:12px}
 .item.r{--rc:#46557f;overflow:hidden}
 .post .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}.post img{width:100%;border-radius:16px;margin-top:8px;display:block}.post p{margin:8px 0}.post button{padding:8px 12px;font-size:13px}.post .acts{display:flex;gap:6px;flex-wrap:wrap}.post button[aria-pressed=true]{background:var(--blue);color:#fff}.post form{display:flex;gap:6px;margin-top:8px}.post input{flex:1;font-size:16px}
-body[data-view=feed] .board,body[data-view=comm] .board,body[data-view=my] .board,#subnav:empty{display:none}
-#subnav{margin:0 0 12px}.av{width:36px;height:36px;border-radius:8px;background:var(--soft);flex:none;shape-rendering:crispEdges}.av.big{width:96px;height:96px;border-radius:18px}.who{display:flex;align-items:center;gap:8px;min-width:0}.sw{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}.sw button{width:40px;height:40px;padding:0}.sw button[aria-pressed=true]{outline:3px solid var(--blue);outline-offset:2px}
+body[data-view=feed] .board,body[data-view=comm] .board,body[data-view=my] .board{display:none}
+.av{width:36px;height:36px;border-radius:8px;background:var(--soft);flex:none;shape-rendering:crispEdges}.av.big{width:96px;height:96px;border-radius:18px}.who{display:flex;align-items:center;gap:8px;min-width:0}.sw{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}.sw button{width:40px;height:40px;padding:0}.sw button[aria-pressed=true]{outline:3px solid var(--blue);outline-offset:2px}
 #feed>.full{margin-bottom:10px}#fmap{scroll-margin-top:12px}.kmap{position:relative;width:100%;max-width:320px;margin:8px auto;aspect-ratio:320/570;background:#bfe6ff;border-radius:18px;box-shadow:inset 0 0 0 4px #8fd0f5}
 .kmap svg{position:absolute;inset:0;width:100%;height:100%;shape-rendering:crispEdges}.kmap .grass{fill:#7ccf5b}.kmap .dark{fill:#66bb49}.kmap .sand{fill:#f3dc9a}.kmap .dirt{fill:#a8733f}
 .kmap text{font-size:13px;font-weight:800;fill:#2b5c7a}.kmap text.mk{font-size:8.5px;text-anchor:middle;fill:#3b2a1a;paint-order:stroke;stroke:#fff;stroke-width:2.5px}.kmap line{stroke:#5a3b1e;stroke-width:2;stroke-dasharray:3 3}.kmap rect{fill:#d7263d;stroke:#fff;stroke-width:1.5}
@@ -115,13 +126,10 @@ body.locked main{display:none}
 <body>
 <div id="gate" hidden></div>
 <main>
-<div id="subnav" class="seg" role="group" aria-label="하위 메뉴"></div>
+<header class="appbar"><button id="menuB" type="button" aria-label="메뉴 열기" aria-controls="drawer" aria-expanded="false"><i></i><i></i><i></i></button><strong id="pageT"></strong></header>
 <div class="board"><h1>케카이브</h1><div class="big" id="rate">–</div><div class="lab">내 직관 승률</div><div id="record">아직 기록이 없어요</div><div id="form" aria-hidden="true"></div><div class="cap">선택한 시즌 흐름. 파랑 승, 노랑 무, 빨강 패, 흰 테두리는 직관한 경기</div></div>
-<nav>
-<button data-main="fan">직관</button>
-<button data-main="zone">팬존</button>
-<button data-main="my">마이페이지</button>
-</nav>
+<div id="veil" hidden></div>
+<nav id="drawer" aria-label="메뉴"></nav>
 <p id="msg" role="status" class="sub"></p>
 
 <section id="add">
@@ -190,11 +198,11 @@ let data={games:[],foods:[]},editing=null;
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.games)&&Array.isArray(s.foods))data=s}catch(e){}
 let timer;const say=t=>{$('#msg').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('#msg').textContent='',2600)};
 function store(ok){try{localStorage.setItem(KEY,JSON.stringify(data));markDirty();say(ok)}catch(e){say('이 브라우저에서는 저장할 수 없어요. 백업 글을 만들어 보관하세요.')}render()}
-const MENU={fan:[['add','다이어리'],['go','교통·맛집']],zone:[['feed','팬피드'],['comm','커뮤니티']],my:[['my','']]},last={fan:'add',zone:'feed',my:'my'};
+const MENU={fan:[['add','다이어리'],['go','교통·맛집']],zone:[['feed','팬피드'],['comm','커뮤니티']],my:[['my','내 정보']]},GROUP={fan:'직관',zone:'팬존',my:'마이페이지'},last={fan:'add',zone:'feed',my:'my'};
 function tab(id){if(id==='list')id='add';const main=id==='go'||id==='add'||id==='detail'?'fan':id==='my'?'my':'zone';if(id!=='detail')last[main]=id;document.body.dataset.view=id;
 document.querySelectorAll('section').forEach(s=>s.hidden=!(s.id===id||(id==='add'&&s.id==='list')));
-document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.main===main));
-const sn=$('#subnav');sn.replaceChildren();if(main!=='my'&&id!=='detail')MENU[main].forEach(([k,t])=>{const b=el('button',t);b.setAttribute('aria-pressed',k===id);b.onclick=()=>go(k);sn.append(b)});
+document.querySelectorAll('#drawer button').forEach(b=>b.dataset.id===id?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+$('#pageT').textContent=id==='detail'?'경기 상세':MENU[main].find(x=>x[0]===id)[1];
 if(id==='go')drawMap();if(id==='feed')drawFeed();if(id==='comm')drawComm();if(id==='my')drawMy()}
 function go(id){say('');clearHash();sched();tab(id);scrollTo(0,0)}
 function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
@@ -399,7 +407,7 @@ function playground(){const NS='http://www.w3.org/2000/svg',svg=document.createE
 const put=(x,y,w,h,src,cls,delay)=>{const g=document.createElementNS(NS,'g'),i=document.createElementNS(NS,'image');for(const[k,v]of Object.entries({x,y,width:w,height:h,href:src}))i.setAttribute(k,v);if(cls){g.setAttribute('class',cls);g.style.animationDelay=delay+'s'}g.append(i);svg.append(g)};
 put(0,0,216,188,ART.bg);ART.ch.forEach((f,i)=>put(...f,'p',-(i*.3)));ART.fx.forEach((f,i)=>put(...f,'fl',-i*.35));put(...ART.ball,'p',-.3);return svg}
 function gate(){const g=$('#gate'),open=agreed()||preview,was=document.body.classList.contains('locked');document.body.classList.toggle('locked',!open);g.hidden=open;
-if(open){g.replaceChildren();if(user&&syncedFor!==user.id){syncedFor=user.id;setTimeout(sync,0)}if(was&&document.body.dataset.view)tab(document.body.dataset.view);return}g.replaceChildren();
+if(open){g.replaceChildren();if(user&&syncedFor!==user.id){syncedFor=user.id;setTimeout(sync,0)}if(was&&document.body.dataset.view)tab(document.body.dataset.view);if(was)scrollTo(0,0);return}g.replaceChildren();
 g.append(playground(),el('p','구단 공식 마스코트가 아닌 창작 캐릭터예요.','sub'),el('h1','케카이브'),el('p','나의 직관 기록, 팬들과 함께해요.','sub'));
 const m=el('p',gateNote,'sub');m.setAttribute('role','status');
 if(authFail){const r=el('button','다시 시도','primary');r.onclick=()=>location.reload();g.append(el('p','로그인 기능을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'),r);return}
@@ -573,7 +581,11 @@ $('#exp').onclick=()=>{$('#bk').value=JSON.stringify(data);$('#bk').select();say
 $('#imp').onclick=()=>{try{const s=JSON.parse($('#bk').value),ok=a=>Array.isArray(a)&&a.every(x=>x&&typeof x==='object');if(!ok(s.games)||!ok(s.foods))throw 0;
 s.games.forEach(g=>{if(!data.games.some(h=>JSON.stringify(h)===JSON.stringify(g)))data.games.push(g)});
 s.foods.forEach(g=>{if(!data.foods.some(h=>JSON.stringify(h)===JSON.stringify(g)))data.foods.push(g)});data.skip=[...new Set([...(data.skip||[]),...(Array.isArray(s.skip)?s.skip:[])])];data.plan=[...new Set([...(data.plan||[]),...(Array.isArray(s.plan)?s.plan:[])])];Object.entries(s.notes||{}).forEach(([k,v])=>{if(v&&Array.isArray(v.photos)&&!(data.notes||(data.notes={}))[k])data.notes[k]={memo:String(v.memo||''),photos:v.photos}});if(s.profile&&!data.profile)data.profile=s.profile;store('백업을 불러왔어요')}catch(e){say('백업 글을 그대로 붙여 넣었는지 확인해 주세요')}};
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(last[b.dataset.main]));
+function drawer(open){$('#drawer').classList.toggle('open',open);$('#veil').hidden=!open;$('#menuB').setAttribute('aria-expanded',open);if(open)$('#drawer button').focus()}
+$('#drawer').append(el('p','케카이브','brand'));
+Object.keys(MENU).forEach(main=>{$('#drawer').append(el('h3',GROUP[main]));MENU[main].forEach(([k,t])=>{const b=el('button',t);b.type='button';b.dataset.id=k;b.onclick=()=>{drawer(false);go(k)};$('#drawer').append(b)})});
+$('#menuB').onclick=()=>drawer(true);$('#veil').onclick=()=>drawer(false);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#drawer').classList.contains('open')){drawer(false);$('#menuB').focus()}});
 initWay();reset();tab('add');render();addEventListener('hashchange',()=>{if(skipRoute){skipRoute=false;return}route()});route();initAuth();
 </script>
 </body>
