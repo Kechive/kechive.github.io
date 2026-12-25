@@ -120,7 +120,7 @@ body[data-view=detail] .board,body[data-view=go] .board{display:none}
 .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.filters select{min-width:0;width:100%;margin:0;font-size:16px;font-weight:700}
 .more{width:100%;margin-top:8px}.mini{font-size:12px;padding:4px 10px;min-height:0}
 #fmapBox{margin:8px 0}#fmap{display:none;height:320px;border-radius:16px}#fmap.ready{display:block}#fsketch svg{display:block;width:100%;border-radius:16px;touch-action:manipulation}#fsketch[hidden]{display:none}
-.food{display:flex;gap:10px;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px;border:2px solid transparent}.food.on{border-color:var(--blue)}.food .lv{margin-left:6px}
+.food{display:flex;gap:10px;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px;border:2px solid transparent}.food.on{border-color:var(--blue)}.food .lv{margin-left:6px}.revT{display:block;width:100%;text-align:left;margin:6px 0 0;padding:8px 10px}.ptabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.ptabs button{flex:1 0 auto;min-height:0;padding:8px 10px;font-size:13px}.revs{margin-top:6px}.nbox{margin-top:8px;border-top:1px solid #8884;padding-top:8px}.nbox b{display:block;font-size:13px}.nbox a{display:block;text-align:center;margin:6px 0 2px}.rev{display:flex;gap:8px;justify-content:space-between;align-items:flex-start;border-top:1px solid #8884;padding:8px 0;font-size:14px;overflow-wrap:anywhere}.rev b{margin-right:6px}.rev button{flex:none;padding:4px 10px;min-height:0;font-size:12px}.revf{display:flex;gap:6px;margin-top:4px}.revf input{flex:1;min-width:0;margin:0}.revf button{flex:none}#dupBox{border:2px solid var(--blue);border-radius:14px;padding:10px 12px;margin-bottom:10px}#dupBox button{display:block;width:100%;margin-top:6px}
 .rank{flex:none;width:28px;height:28px;border-radius:999px;background:var(--soft);display:grid;place-items:center;font-weight:900;font-size:13px}.rank.hi{background:var(--blue);color:#fff}.fbody{min-width:0;flex:1}
 .facts{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.facts>*{font-size:12px;padding:6px 10px;margin:0;width:auto}
 .chk{display:flex;gap:8px;align-items:center}.chk input{width:auto;margin:0;flex:none}
@@ -188,7 +188,7 @@ body.locked main{display:none}
 <section id="go" hidden>
 <h2 id="areaT">경기장 주변</h2>
 <label>경기장<select id="stad"></select></label>
-<div class="seg" role="group" aria-label="주변 정보"><button type="button" data-sub="trans">교통</button><button type="button" data-sub="eat">맛집·명소</button></div>
+<div class="seg" role="group" aria-label="주변 정보"><button type="button" data-sub="trans">교통</button><button type="button" data-sub="eat">Place</button></div>
 <div id="trans">
 <div class="item" id="locBox"><div class="res" id="locT" role="status">내 위치에서 출발</div><small id="locS">위치에 동의하면 현재 위치에서 가는 길을 열어요. 위치는 저장하지 않아요.</small><button type="button" id="locB" class="primary full">내 위치 사용</button></div>
 <label>출발지 직접 입력 (선택)<input id="from" placeholder="예: 강남역, 우리 집 근처 역" autocomplete="off"></label>
@@ -197,17 +197,21 @@ body.locked main{display:none}
 <div id="way"></div>
 </div>
 <div id="eat" hidden>
-<h2>팬이 뽑은 맛집</h2>
-<p class="sub">좋아요가 많은 순서예요. 10개를 넘으면 '팬 인증'이 붙어요.</p>
-<div id="fmapBox"><div id="fmap" role="region" aria-label="경기장 주변 맛집 지도"></div><div id="fsketch"></div><p id="fmapMsg" class="sub" role="status"></p></div>
-<div id="foods"></div>
-<h2>맛집 올리기</h2>
+<h2>팬이 뽑은 Place</h2>
+<div id="ptabs" class="ptabs" role="group" aria-label="Place 유형"></div>
+<p class="sub">팬인증이 많은 순서예요. 10개 이상이면 '팬 Pick'이 붙어요.</p>
+<div id="fmapBox"><div id="fmap" role="region" aria-label="경기장 주변 Place 지도"></div><div id="fsketch"></div><p id="fmapMsg" class="sub" role="status"></p></div>
+<p class="sub">팬인증은 케카이브 팬들의 추천이에요. 네이버 평점·리뷰는 네이버에서 따로 확인해요.</p><div id="foods"></div>
+<h2>Place 올리기</h2>
 <form id="ff">
-<label>가게 이름 (직접 적어 주세요)<input name="name" required maxlength="30"></label>
-<label>추천 메뉴·한 줄 평<input name="note" maxlength="100" placeholder="메뉴, 걸어서 걸리는 시간"></label>
-<p id="pickT" class="sub">위 지도를 눌러 가게 위치를 표시하세요.</p>
-<label class="chk"><input type="checkbox" required> 업체에서 돈이나 음식 등 대가를 받지 않았어요</label>
-<button class="primary full">맛집 올리기</button>
+<p id="pickT" class="sub">① 위 지도를 눌러 장소 위치를 먼저 표시하세요.</p>
+<div id="dupBox" role="status" hidden></div>
+<label>유형<select name="type" required><option value="">선택하세요</option><option>식사</option><option>카페</option><option>숙박</option><option>즐길거리</option></select></label>
+<label>② 장소 이름 (직접 적어 주세요)<input name="name" required maxlength="30"></label>
+<label>추천 이유·한 줄 평<input name="note" maxlength="100" placeholder="메뉴, 걸어서 걸리는 시간 등"></label>
+<label class="chk"><input type="checkbox" required> 업체에서 돈·음식·숙박 등 대가를 받지 않았어요</label>
+<p class="sub">숙박은 정식으로 신고·등록된 업소만 올려 주세요.</p>
+<button class="primary full">Place 올리기</button>
 </form>
 <h2>지역 먹거리 검색</h2>
 <div id="eatL"></div>
@@ -224,7 +228,7 @@ let data={games:[],foods:[]},editing=null;
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.games)&&Array.isArray(s.foods))data=s}catch(e){}
 let timer;const say=t=>{$('#msg').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('#msg').textContent='',2600)};
 function store(ok){try{localStorage.setItem(KEY,JSON.stringify(data));markDirty();say(ok)}catch(e){say('이 브라우저에서는 저장할 수 없어요. 백업 글을 만들어 보관하세요.')}render()}
-const MENU={fan:[['add','다이어리'],['go','교통·맛집']],zone:[['feed','팬피드'],['comm','커뮤니티']],my:[['my','내 정보']]},GROUP={fan:'직관',zone:'팬존',my:'마이페이지'},last={fan:'add',zone:'feed',my:'my'};
+const MENU={fan:[['add','다이어리'],['go','교통·Place']],zone:[['feed','팬피드'],['comm','커뮤니티']],my:[['my','내 정보']]},GROUP={fan:'직관',zone:'팬존',my:'마이페이지'},last={fan:'add',zone:'feed',my:'my'};
 function tab(id){if(id==='list')id='add';const main=id==='go'||id==='add'||id==='detail'?'fan':id==='my'?'my':'zone';if(id!=='detail')last[main]=id;document.body.dataset.view=id;
 document.querySelectorAll('section').forEach(s=>s.hidden=!(s.id===id||(id==='add'&&s.id==='list')));
 document.querySelectorAll('#drawer button').forEach(b=>b.dataset.id===id?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
@@ -684,36 +688,68 @@ navigator.geolocation.getCurrentPosition(r=>{pos=r.coords.latitude.toFixed(5)+',
 e=>fail(e.code===1?'위치 권한이 꺼져 있어요. 브라우저 설정에서 허용하거나 지도 앱에서 현재 위치를 선택하세요.':'잠시 후 다시 시도하거나 출발지를 직접 입력하세요.'),{enableHighAccuracy:true,timeout:8000,maximumAge:60000})}
 // 팬 맛집: 위치는 경기장 기준 동(dx)·북(dy) 거리(m)로 저장. 예시 가게는 지어낸 이름.
 let fmap=null,fover=[],fsel='',pick=null,pickStad='',fseq=0;
-const FS=[['예시 왕갈비집','갈비 정식. 경기 전 든든하게',31,-420,260],['예시 통닭','통닭 포장해서 입장해요',24,380,-190],['예시 분식','떡볶이와 김밥. 줄이 빨리 줄어요',12,-150,-520],['예시 국밥','추운 날 경기 뒤에 좋아요',8,640,430],['예시 카페','킥오프 전 잠깐 쉬기 좋아요',5,120,330]];
+const FS=[['예시 왕갈비집','갈비 정식. 경기 전 든든하게',31,-420,260],['예시 통닭','통닭 포장해서 입장해요',24,380,-190],['예시 분식','떡볶이와 김밥. 줄이 빨리 줄어요',12,-150,-520],['예시 국밥','추운 날 경기 뒤에 좋아요',8,640,430],['예시 카페','킥오프 전 잠깐 쉬기 좋아요',5,120,330,'카페'],['예시 게스트하우스','원정 팬이 하루 묵기 좋아요',11,-700,520,'숙박'],['예시 호텔','조용하고 짐을 맡길 수 있어요',6,820,-380,'숙박'],['예시 산책공원','킥오프 전에 한 바퀴 걷기 좋아요',14,-330,620,'즐길거리'],['예시 보드게임방','비 오는 날 시간 보내기 좋아요',4,480,-600,'즐길거리']];
 function foodList(n){const k=stads().indexOf(n),hide=data.foodHide||{},like=data.foodLikes||{};
-const sample=FS.map(([name,note,up,x,y],i)=>{const r=n===homeStad?1:(k+i)%2?-1:1;return{id:`ex${k}-${i}`,name,note,up:Math.max(2,up-(n===homeStad?0:(k*3+i)%9)),dx:x*r,dy:y*(k%2?-1:1),sample:true}});
-const mine=data.foods.filter(x=>(x.stad||homeStad)===n).map(x=>({...x,id:x.id||'f'+x.name,up:0,raw:x}));
+const sample=FS.map(([name,note,up,x,y,type='식사'],i)=>{const r=n===homeStad?1:(k+i)%2?-1:1;return{id:`ex${k}-${i}`,name,note,type,up:Math.max(2,up-(n===homeStad?0:(k*3+i)%9)),dx:x*r,dy:y*(k%2?-1:1),sample:true}});
+const mine=data.foods.filter(x=>(x.stad||homeStad)===n).map(x=>({...x,id:x.id||'f'+x.name,up:0,type:x.type||'식사',raw:x}));
 return[...mine,...sample].filter(x=>!hide[x.id]).map(x=>({...x,score:x.up+(like[x.id]?1:0)})).sort((a,b)=>b.score-a.score)}
+// 같은 가게 찾기: 위치(50m) + 이름 비교(띄어쓰기·특수문자·대소문자·흔한 영어 표기 무시)
+const ALIAS=[['tomato','토마토'],['gimbap','김밥'],['kimbap','김밥'],['kimbab','김밥'],['chicken','치킨'],['coffee','커피'],['cafe','카페'],['café','카페'],['pizza','피자'],['burger','버거'],['chimaek','치맥'],['galbi','갈비'],['gukbap','국밥']];
+function norm(v){let t=String(v||'').normalize('NFC').toLowerCase().trim().replace(/\s*본점$/,'');ALIAS.forEach(([a,b])=>t=t.split(a).join(b));return t.replace(/[^0-9a-z가-힣]/g,'')}
+function near1(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;return a.slice(i+1)===b.slice(i+1)||a.slice(i)===b.slice(i+1)||a.slice(i+1)===b.slice(i)}
+function sameName(a,b){a=norm(a);b=norm(b);if(!a||!b)return false;if(a===b)return true;const n=Math.min(a.length,b.length);return n>=3&&(a.includes(b)||b.includes(a))||n>=4&&near1(a,b)}
+function dups(){if(!pick)return[];const name=$('#ff').elements.name.value;return foodList($('#stad').value).filter(hasPos).map(x=>({...x,m:Math.hypot(x.dx-pick.dx,x.dy-pick.dy),like_:sameName(name,x.name)})).filter(x=>x.m<=50||x.like_&&x.m<=100).sort((a,b)=>b.like_-a.like_||a.m-b.m).slice(0,3)}
+let notDup=false;const openRev=new Set();
+function drawDup(){const box=$('#dupBox'),list=notDup?[]:dups();box.hidden=!list.length;box.replaceChildren();if(!list.length)return;box.append(el('b','혹시 이곳인가요?'));
+list.forEach(x=>{const b=el('button',`맞아요: ${x.name} (${Math.round(x.m)}m)`,'primary');b.type='button';b.onclick=()=>useDup(x);box.append(b)});
+const no=el('button','다른 곳이에요');no.type='button';no.onclick=()=>{notDup=true;drawDup();$('#ff').elements.name.focus()};box.append(no)}
+function clearPick(){pick=null;notDup=false;$('#pickT').textContent='① 위 지도를 눌러 장소 위치를 먼저 표시하세요.';drawDup()}
+function useDup(x){const f=$('#ff'),note=f.elements.note.value.trim();if(note&&!f.querySelector('[type=checkbox]').checked)return say('대가를 받지 않았는지 먼저 체크해 주세요.');(data.foodLikes=data.foodLikes||{})[x.id]=1;if(note)addReview(x.id,note);f.reset();clearPick();if(ptype!=='전체')ptype=x.type;fsel=x.id;openRev.add(x.id);keep(note?'팬인증과 한줄평을 남겼어요':'팬인증을 눌렀어요');drawFoods();drawFoodMap();const c=document.getElementById('food-'+x.id);if(c)c.scrollIntoView({block:'center',behavior:'smooth'})}
+// 한줄평: 한 사람당 가게별 1개 (다시 쓰면 바뀜)
+const SREV=[[['예시 팬A','갈비가 부드러워요. 경기 2시간 전에 가세요.'],['예시 팬B','양이 넉넉해서 셋이 먹기 좋았어요.'],['예시 팬C','주말에는 20분 정도 기다렸어요.']],[['예시 팬D','포장이 빨라서 경기장 들고 가기 좋아요.'],['예시 팬E','식어도 바삭했어요.']],[['예시 팬F','줄이 빨리 줄어요.'],['예시 팬G','떡볶이가 살짝 매워요.']],[['예시 팬H','국물이 따뜻해서 겨울 경기 뒤에 딱이에요.']],[['예시 팬I','자리가 적어서 일찍 가야 해요.']],[['예시 팬J','경기장까지 택시로 금방이었어요.']],[['예시 팬K','체크아웃 뒤에도 짐을 맡아 줬어요.']],[['예시 팬L','아이랑 걷기 좋았어요.']],[['예시 팬M','셋이 가면 딱 좋아요.']]];
+function reviews(x){const mine=(data.foodReviews||{})[x.id]||[],hide=data.foodHide||{};
+const base=x.sample?(SREV[+x.id.split('-')[1]]||[]).map(([nick,text],i)=>({nick,text,key:`rv-${x.id}-${i}`})).filter(r=>!hide[r.key]):[];
+const old=!x.sample&&!(data.foodReviews||{})[x.id]&&x.note?[{nick:me_().nick||'나',text:x.note,mine:true,legacy:true}]:[];
+return[...mine.slice(0,1).map(r=>({...r,mine:true})),...old,...base]}
+function addReview(id,text){(data.foodReviews=data.foodReviews||{})[id]=[{nick:me_().nick||'나',text:String(text).slice(0,100),at:Date.now()}]}
+function revBox(x){const list=reviews(x),open=openRev.has(x.id),wrap=el('div'),t=el('button',(list.length?`한줄평 ${list.length}개`:'첫 한줄평 남기기')+(open?' 접기':' 보기'),'revT');
+if(!list.length)t.textContent=open?'접기':'첫 한줄평 남기기';t.type='button';t.setAttribute('aria-expanded',open);
+t.onclick=()=>{open?openRev.delete(x.id):openRev.add(x.id);drawFoods()};wrap.append(t);if(!open)return wrap;const box=el('div',null,'revs');
+list.forEach(r=>{const row=el('div',null,'rev'),tx=el('span');tx.append(el('b',r.nick),document.createTextNode(r.text));const b=el('button',r.mine?'삭제':'신고');b.type='button';
+b.onclick=()=>{if(r.mine){(data.foodReviews=data.foodReviews||{})[x.id]=[];keep('한줄평을 지웠어요')}else{(data.foodHide=data.foodHide||{})[r.key]=true;keep('이 기기에서 숨겼어요. 시안이라 신고가 접수되지는 않아요')}drawFoods()};row.append(tx,b);box.append(row)});
+const f=el('form',null,'revf'),i=el('input'),b=el('button','등록','primary'),has=list.find(r=>r.mine);i.maxLength=100;i.required=true;i.placeholder=has?'내 한줄평 고치기':'직접 가본 느낌을 한 줄로';i.setAttribute('aria-label',x.name+' 한줄평');
+f.onsubmit=e=>{e.preventDefault();if(!i.value.trim())return;addReview(x.id,i.value.trim());keep('한줄평을 남겼어요');drawFoods()};f.append(i,b);box.append(f,el('small','대가를 받지 않은 내 경험만 적어 주세요.'));wrap.append(box);return wrap}
+// 네이버 평점·리뷰는 가져오거나 저장하지 않고, 네이버로 연결만 함
+function naverBox(x,n){const b=el('div',null,'nbox');b.append(el('b','네이버 평점·리뷰'));if(x.sample)b.append(el('small','예시 장소라 연결할 정보가 없어요.'));else b.append(link('네이버에서 보기',mapQ((AREA[n]||[n])[0]+' '+x.name)),el('small','같은 이름의 다른 지점일 수 있으니 주소를 확인하세요.'));return b}
+const PT=['전체','식사','카페','숙박','즐길거리'];let ptype='전체';
+const shownList=n=>foodList(n).filter(x=>ptype==='전체'||x.type===ptype);
+function setType(t){ptype=t;fsel='';drawFoods();drawFoodMap()}
+function drawTabs(n){const all=foodList(n),box=$('#ptabs');box.replaceChildren();PT.forEach(t=>{const c=t==='전체'?all.length:all.filter(x=>x.type===t).length,b=el('button',`${t} ${c}`,t===ptype?'primary':'');b.type='button';b.setAttribute('aria-pressed',t===ptype);b.onclick=()=>setType(t);box.append(b)})}
 const hasPos=x=>Number.isFinite(x.dx)&&Number.isFinite(x.dy);
 const where=x=>{const d=Math.round(Math.hypot(x.dx,x.dy)/10)*10,dir=['동','북동','북','북서','서','남서','남','남동'][(Math.round(Math.atan2(x.dy,x.dx)/(Math.PI/4))+8)%8];return`경기장 ${dir}쪽 약 ${d}m`};
-function setPick(dx,dy){if(Math.hypot(dx,dy)>2000)return say('경기장에서 2km 안의 가게만 올릴 수 있어요.');pick={dx:Math.round(dx),dy:Math.round(dy)};$('#pickT').textContent='선택한 위치: '+where(pick);drawFoodMap()}
+function setPick(dx,dy){if(Math.hypot(dx,dy)>2000)return say('경기장에서 2km 안의 장소만 올릴 수 있어요.');pick={dx:Math.round(dx),dy:Math.round(dy)};$('#pickT').textContent='선택한 위치: '+where(pick);notDup=false;drawDup();drawFoodMap()}
 function choose(id){fsel=id;drawFoods();drawFoodMap();const x=document.getElementById('food-'+id);if(x)x.scrollIntoView({block:'nearest',behavior:'smooth'})}
-function drawFoods(){const n=$('#stad').value,fb=$('#foods');if(pickStad!==n){pickStad=n;pick=null;fsel='';$('#pickT').textContent='위 지도를 눌러 가게 위치를 표시하세요.'}
-fb.replaceChildren();foodList(n).forEach((x,i)=>{const d=el('div',null,'food'+(x.id===fsel?' on':'')),body=el('div',null,'fbody'),name=el('div',x.name,'res');d.id='food-'+x.id;
-if(x.score>=10)name.append(el('span','팬 인증','lv lv5'));if(x.sample)name.append(el('span','예시','lv'));
-body.append(name,el('small',[x.note,hasPos(x)?where(x):'위치 표시 없음'].filter(Boolean).join(', ')));
-const acts=el('div',null,'facts'),liked=!!(data.foodLikes||{})[x.id],lk=el('button','좋아요 '+x.score,liked?'primary':'');lk.type='button';lk.setAttribute('aria-pressed',liked);
+function drawFoods(){const n=$('#stad').value,fb=$('#foods');if(pickStad!==n){pickStad=n;fsel='';clearPick()}
+fb.replaceChildren();drawTabs(n);const shownF=shownList(n);if(!shownF.length)fb.append(el('p','아직 올라온 곳이 없어요. 아래에서 첫 번째로 올려 주세요.','sub'));shownF.forEach((x,i)=>{const d=el('div',null,'food'+(x.id===fsel?' on':'')),body=el('div',null,'fbody'),name=el('div',x.name,'res');d.id='food-'+x.id;name.append(el('span',x.type,'lv'));
+if(x.score>=10)name.append(el('span','팬 Pick','lv lv5'));if(x.sample)name.append(el('span','예시','lv'));
+body.append(name,el('small',[x.sample?x.note:'',hasPos(x)?where(x):'위치 표시 없음'].filter(Boolean).join(', ')));
+const acts=el('div',null,'facts'),liked=!!(data.foodLikes||{})[x.id],lk=el('button','팬인증 '+x.score,liked?'primary':'');lk.type='button';lk.setAttribute('aria-pressed',liked);
 lk.onclick=()=>{(data.foodLikes=data.foodLikes||{})[x.id]=liked?0:1;keep('');drawFoods();drawFoodMap()};acts.append(lk);
 if(hasPos(x)){const m=el('button','지도에서 보기');m.type='button';m.onclick=()=>{fsel=x.id;drawFoods();drawFoodMap();$('#fmapBox').scrollIntoView({behavior:'smooth',block:'center'})};acts.append(m)}
-if(!x.sample){acts.append(link('네이버에서 찾기',mapQ((AREA[n]||[n])[0]+' '+x.name)),delBtn(data.foods,x.raw))}
+if(!x.sample){acts.append(delBtn(data.foods,x.raw))}
 else{const r=el('button','신고');r.type='button';r.onclick=()=>{(data.foodHide=data.foodHide||{})[x.id]=true;keep('');say('이 기기에서 숨겼어요. 시안이라 신고가 접수되지는 않아요');drawFoods();drawFoodMap()};acts.append(r)}
-body.append(acts);d.append(el('span',String(i+1),'rank'+(i<3?' hi':'')),body);fb.append(d)})}
+body.append(acts,revBox(x),naverBox(x,n));d.append(el('span',String(i+1),'rank'+(i<3?' hi':'')),body);fb.append(d)})}
 function sketch(list){const R=Math.min(2000,Math.max(800,...list.filter(hasPos).concat(pick||[]).map(x=>Math.max(Math.abs(x.dx),Math.abs(x.dy))*1.18))),u=R/100;
 const c=(x,y,r,a)=>`<circle cx="${x}" cy="${-y}" r="${r}" ${a}/>`,t=(x,y,s,v,a='')=>`<text x="${x}" y="${-y}" font-size="${s}" text-anchor="middle" dominant-baseline="central" font-weight="800" ${a}>${v}</text>`;
 let h=`<rect x="${-R}" y="${-R}" width="${2*R}" height="${2*R}" fill="#e3f0e4"/>`+[500,1000,1500].filter(r=>r<R).map(r=>c(0,0,r,`fill="none" stroke="#8fb996" stroke-width="${u*.6}" stroke-dasharray="${u*3}"`)+t(0,r,u*5,r+'m','fill="#3c6b45"')).join('')+`<rect x="${-u*11}" y="${-u*7}" width="${u*22}" height="${u*14}" rx="${u*5}" fill="#1145c4"/>`+t(0,0,u*5,'경기장','fill="#fff"')+t(0,R-u*7,u*6,'북','fill="#3c6b45"');
 list.forEach((x,i)=>{if(!hasPos(x))return;const on=x.id===fsel;h+=`<g data-id="${i}" style="cursor:pointer">${c(x.dx,x.dy,u*(on?9:7),`fill="${on?'#ffd83d':'#071437'}" stroke="#fff" stroke-width="${u}"`)}${t(x.dx,x.dy,u*7,i+1,`fill="${on?'#071437':'#fff'}"`)}</g>`});
 if(pick)h+=c(pick.dx,pick.dy,u*6,`fill="#ffd83d" stroke="#071437" stroke-width="${u*1.5}"`);
-const box=$('#fsketch');box.innerHTML=`<svg viewBox="${-R} ${-R} ${2*R} ${2*R}" role="img" aria-label="경기장 주변 맛집 약식 지도">${h}</svg>`;
+const box=$('#fsketch');box.innerHTML=`<svg viewBox="${-R} ${-R} ${2*R} ${2*R}" role="img" aria-label="경기장 주변 Place 약식 지도">${h}</svg>`;
 box.firstChild.onclick=e=>{const g=e.target.closest('g[data-id]');if(g)return choose(list[+g.dataset.id].id);const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(box.firstChild.getScreenCTM().inverse());setPick(pt.x,-pt.y)}}
-async function drawFoodMap(){const seq=++fseq;await new Promise(requestAnimationFrame);if(seq!==fseq||!$('#fsketch').offsetParent&&!$('#fmap').offsetParent)return;const n=$('#stad').value,list=foodList(n),msg=$('#fmapMsg');
+async function drawFoodMap(){const seq=++fseq;await new Promise(requestAnimationFrame);if(seq!==fseq||!$('#fsketch').offsetParent&&!$('#fmap').offsetParent)return;const n=$('#stad').value,list=shownList(n),msg=$('#fmapMsg');
 const real=$('#fmap'),flat=$('#fsketch');if(!real.classList.contains('ready')){sketch(list);msg.textContent=spots[n]?'약식 지도예요(방향과 거리만 표시). 등록한 웹 주소에서는 네이버 지도가 보여요.':'이 경기장은 정확한 위치를 확인하지 못해 약식 지도로 보여요.'}
 try{await loadMap();const s=await findSpot(n);if(seq!==fseq||$('#stad').value!==n)return;
-real.classList.add('ready');flat.hidden=true;msg.textContent='번호를 누르면 아래 목록에서 보여줘요. 지도를 누르면 가게 위치를 표시해요.';
+real.classList.add('ready');flat.hidden=true;msg.textContent='번호를 누르면 아래 목록에서 보여줘요. 지도를 누르면 장소 위치를 표시해요.';
 const ky=111320,kx=ky*Math.cos(s.lat*Math.PI/180),ll=x=>new naver.maps.LatLng(s.lat+x.dy/ky,s.lng+x.dx/kx),center=new naver.maps.LatLng(s.lat,s.lng);
 if(!fmap){fmap=new naver.maps.Map(real,{center,zoom:15});naver.maps.Event.addListener(fmap,'click',e=>{const c=spots[$('#stad').value];if(c)setPick((e.coord.lng()-c.lng)*ky*Math.cos(c.lat*Math.PI/180),(e.coord.lat()-c.lat)*ky)});fmap.stad=''}
 if(fmap.autoResize)fmap.autoResize();fover.forEach(o=>o.setMap(null));fover=[];const bounds=new naver.maps.LatLngBounds(center,center);
@@ -727,7 +763,7 @@ const q=encodeURIComponent;
 function link(t,href){const a=el('a',t,'btn');a.href=href;a.target='_blank';a.rel='noopener';return a}
 const mapQ=x=>`https://map.naver.com/p/search/${q(x)}`;
 function places(box,items,region){items.forEach(x=>{box.append(link(x,mapQ(region+' '+x)))})}
-function nearBtns(n){const r=el('div',null,'row');[['trans','교통'],['eat','맛집·명소']].forEach(([k,t])=>{const b=el('button',t,'primary');b.onclick=()=>goStad(n,k);r.append(b)});return r}
+function nearBtns(n){const r=el('div',null,'row');[['trans','교통'],['eat','Place']].forEach(([k,t])=>{const b=el('button',t,'primary');b.onclick=()=>goStad(n,k);r.append(b)});return r}
 const dayText=d=>new Date(d+'T00:00').toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'});
 function drawArea(){const n=$('#stad').value,[region,foods,spots]=AREA[n]||[n,'',''];$('#areaT').textContent=region+' 주변';
 ['trans','eat'].forEach(k=>$('#'+k).hidden=k!==sub);document.querySelectorAll('[data-sub]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sub===sub));
@@ -767,7 +803,10 @@ a.append(e,delBtn(data.games,g));d.append(a);box.append(d)});
 if($('#stad').value)drawArea()}
 function reset(){editing=null;$('#f').reset();const t=new Date();$('#f').date.value=new Date(t-t.getTimezoneOffset()*6e4).toISOString().slice(0,10);$('#save').textContent='직관 저장'}
 $('#f').onsubmit=e=>{e.preventDefault();const g=Object.fromEntries(new FormData(e.target));if(editing)Object.assign(editing,g);else data.games.push(g);reset();tab('list');store('직관을 저장했어요')};
-$('#ff').onsubmit=e=>{e.preventDefault();if(!pick)return say('지도를 눌러 가게 위치를 표시해 주세요.');data.foods.push({...Object.fromEntries(new FormData(e.target)),stad:$('#stad').value,id:'f'+Date.now(),...pick});e.target.reset();fsel=data.foods.at(-1).id;pick=null;$('#pickT').textContent='위 지도를 눌러 가게 위치를 표시하세요.';store('맛집을 올렸어요')};
+$('#ff').elements.name.oninput=drawDup;
+$('#ff').onsubmit=e=>{e.preventDefault();if(!pick)return say('지도를 눌러 장소 위치를 먼저 표시해 주세요.');
+if(!notDup&&dups().length){drawDup();$('#dupBox').scrollIntoView({block:'center',behavior:'smooth'});return say('비슷한 곳이 있어요. 먼저 골라 주세요.')}
+const v=Object.fromEntries(new FormData(e.target)),id='f'+Date.now();data.foods.push({...v,stad:$('#stad').value,id,...pick});if(v.note.trim())addReview(id,v.note.trim());e.target.reset();if(ptype!=='전체')ptype=v.type;fsel=id;clearPick();store('Place를 올렸어요')};
 $('#exp').onclick=()=>{$('#bk').value=JSON.stringify(data);$('#bk').select();say('백업 글을 길게 눌러 복사하세요')};
 $('#imp').onclick=()=>{try{const s=JSON.parse($('#bk').value),ok=a=>Array.isArray(a)&&a.every(x=>x&&typeof x==='object');if(!ok(s.games)||!ok(s.foods))throw 0;
 s.games.forEach(g=>{if(!data.games.some(h=>JSON.stringify(h)===JSON.stringify(g)))data.games.push(g)});
