@@ -108,7 +108,7 @@ body[data-view=detail] .board,body[data-view=go] .board{display:none}
 .cats{display:flex;gap:4px;overflow-x:auto;margin-bottom:8px}.cats button{flex:none;padding:8px 12px;font-size:13px;border-radius:999px}.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .board-list{list-style:none;margin:0 -14px;padding:0;background:var(--card);border-top:2px solid var(--ink)}
 .board-list li{border-bottom:1px solid var(--soft)}.board-list li>button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border-radius:0;padding:10px 14px}
-.board-list button[aria-current]{background:var(--soft)}.board-list .notice{background:var(--soft)}
+.board-list button[aria-current]{background:var(--soft)}.board-list .notice{background:var(--soft)}.board-list .pin{background:rgba(215,38,61,.07)}.board-list .toph{padding:8px 14px 4px;font-size:12px;font-weight:800;color:var(--red);background:rgba(215,38,61,.07);border-bottom:0}
 .score{flex:none;width:34px;text-align:center;font-size:13px;color:var(--sub)}.score.hot{color:var(--red);font-weight:900}
 .mid{min-width:0;display:block}.ttl{display:block;font-size:15px;font-weight:600;line-height:1.4}.ttl em{font-style:normal;font-size:12px;color:var(--blue);margin-right:6px}.ttl b{color:var(--red);font-size:12px;margin-left:4px}
 .meta{display:flex;flex-wrap:wrap;gap:0 10px;font-size:12px;font-weight:400;color:var(--sub)}
@@ -460,14 +460,14 @@ const levelOf=pt=>LEVELS.reduce((n,l,i)=>pt>=l[0]?i:n,0);
 const badge=i=>el('span',LEVELS[i][1],'lv lv'+i);
 function points(){const c=comm(),posts=c.posts.length+feed().posts.length,cms=Object.values(c.comments).reduce((n,a)=>n+a.length,0),games=data.games.length;return{posts,cms,games,total:posts*10+cms*2+games*5}}
 function shrink(file,done){const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,800/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=im.width*k;cv.height=im.height*k;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(url);done(cv.toDataURL('image/jpeg',.7))};im.onerror=()=>{URL.revokeObjectURL(url);say('이 사진은 열 수 없어요. JPG나 PNG로 시도해 주세요.')};im.src=url}
-const BOARD=[['c1','자유','올해 가장 기억에 남는 경기는?','저는 안산전 해트트릭이요. 여러분은 어떤 경기였나요?','예시 팬 03','2026-12-25T14:10',182,14],
-['c2','원정 팁','원정 갈 때 꼭 챙기는 것','우비랑 보조배터리는 항상 챙겨요.','예시 팬 07','2026-12-25T11:32',97,11],
-['c3','질문','첫 직관인데 좌석 어디가 좋을까요?','응원을 같이 하고 싶어요. 추천 부탁드려요.','예시 팬 12','2026-12-25T09:05',64,2],
-['c4','자유','다음 시즌 직관 목표','원정 다섯 곳 가보기가 목표예요.','예시 팬 21','2026-12-24T22:41',58,5],
-['c5','자유','유니폼 마킹 다들 누구로 하셨나요','올해는 처음으로 마킹해 보려고 해요.','예시 팬 05','2026-12-24T18:20',121,7],
-['c6','원정 팁','원정석 예매는 언제 하는 게 좋을까요','첫 원정이라 예매 시점이 궁금해요.','예시 팬 16','2026-12-23T20:02',76,3],
-['c7','직관인증','올해 직관 기록 인증합니다','다이어리에 차곡차곡 모으는 중이에요.','예시 팬 09','2026-12-23T12:15',143,9],
-['c8','질문','비 오는 날 직관 준비물 뭐가 있을까요','우산은 못 쓴다고 들었어요.','예시 팬 30','2026-12-22T19:48',39,1]].map(([id,cat,title,body,user,at,views,up])=>({id,cat,title,body,user,at:Date.parse(at),views,up,team:{c1:'수원 삼성',c3:'수원 삼성',c5:'서울',c6:'부산',c7:'수원 삼성',c8:'전북'}[id]||'',level:+user.slice(-2)%6}));
+const BOARD=[['c1','자유','올해 가장 기억에 남는 경기는?','저는 안산전 해트트릭이요. 여러분은 어떤 경기였나요?','예시 팬 03',3,182,14],
+['c2','원정 팁','원정 갈 때 꼭 챙기는 것','우비랑 보조배터리는 항상 챙겨요.','예시 팬 07',6,97,11],
+['c3','질문','첫 직관인데 좌석 어디가 좋을까요?','응원을 같이 하고 싶어요. 추천 부탁드려요.','예시 팬 12',9,64,2],
+['c4','자유','다음 시즌 직관 목표','원정 다섯 곳 가보기가 목표예요.','예시 팬 21',19,58,5],
+['c5','자유','유니폼 마킹 다들 누구로 하셨나요','올해는 처음으로 마킹해 보려고 해요.','예시 팬 05',23,121,7],
+['c6','원정 팁','원정석 예매는 언제 하는 게 좋을까요','첫 원정이라 예매 시점이 궁금해요.','예시 팬 16',40,76,3],
+['c7','직관인증','올해 직관 기록 인증합니다','다이어리에 차곡차곡 모으는 중이에요.','예시 팬 09',52,143,9],
+['c8','질문','비 오는 날 직관 준비물 뭐가 있을까요','우산은 못 쓴다고 들었어요.','예시 팬 30',68,39,1]].map(([id,cat,title,body,user,at,views,up])=>({id,cat,title,body,user,at:Date.now()-at*36e5,views,up,team:{c1:'수원 삼성',c3:'수원 삼성',c5:'서울',c6:'부산',c7:'수원 삼성',c8:'전북'}[id]||'',level:+user.slice(-2)%6}));
 const NOTICE={id:'n1',cat:'공지',title:'게시판 이용 안내',body:'서로 다른 팀 팬도 함께 쓰는 곳이에요.\n비방·욕설, 다른 사람의 개인정보, 남의 사진이나 기사 전문은 올리지 마세요.\n루머는 출처를 적고, 사생활·범죄 의혹은 올리지 마세요.\n사진 속 티켓 바코드와 다른 사람 얼굴은 가려 주세요.\n실명, 회사명, 연락처는 적지 마세요.',user:'운영자',at:Date.parse('2026-12-25T00:00'),views:0,up:0};
 const HOT=10;
 let cat='전체',club='',openId='',writing=false,query='';
@@ -496,7 +496,7 @@ if(!keep('이 기기에 글을 올렸어요')){c.posts.shift();return}writing=fa
 box.append(el('h2','글쓰기'),fm);return}
 const x=openId===NOTICE.id?{...NOTICE,who:NOTICE.user,score:0,seen:c.views.n1||0,cm:[]}:all.find(y=>y.id===openId);
 if(x){const v=el('article',null,'view'),hd=el('header');const info=meta([x.who,when(x.at),'조회 '+x.seen]);if(x.id!==NOTICE.id)info.firstChild.prepend(badge(x.level));hd.append(el('h3',x.title),info);
-v.append(el('small',[x.team,x.cat].filter(Boolean).join(' '),'tag'),hd);if(x.cat==='루머')v.append(el('p','확인되지 않은 내용이에요.','warn'));v.append(el('p',x.body,'body'));
+v.append(el('small',[club?x.team:'',x.cat].filter(Boolean).join(' '),'tag'),hd);if(x.cat==='루머')v.append(el('p','확인되지 않은 내용이에요.','warn'));v.append(el('p',x.body,'body'));
 (x.photos||[]).forEach((u,n)=>{if(!/^data:image\//.test(u))return;const im=el('img',null,'shot');im.src=u;im.alt='첨부 사진 '+(n+1);v.append(im)});if(x.source)v.append(el('p','출처: '+x.source,'sub'));
 if(x.id!==NOTICE.id){const vote=el('div',null,'vote'),mine=c.votes[x.id]||0,set=n=>{c.votes[x.id]=mine===n?0:n;keep('');drawComm()};
 const u=btn('추천 '+x.score,()=>set(1),mine===1?'primary':''),d=btn('비추천'+(mine===-1?' 1':''),()=>set(-1),mine===-1?'primary':'');u.setAttribute('aria-pressed',mine===1);d.setAttribute('aria-pressed',mine===-1);vote.append(u,d);v.append(vote);
@@ -514,9 +514,11 @@ const bar=el('div',null,'bar'),sf=el('form'),q=el('input');q.type='search';q.val
 bar.append(sf,btn('글쓰기',()=>{writing=true;if(!draft.title&&!draft.body&&!draft.photos.length)draft=newDraft();drawComm();scrollTo(0,0)},'primary'));
 const ul=el('ul',null,'board-list');
 const line=(p,cls)=>{const li=el('li',null,cls),b=btn(null,()=>open(p.id)),mid=el('span',null,'mid'),t=el('span',null,'ttl');if(p.id!==NOTICE.id)t.append(el('em',p.cat));t.append(document.createTextNode(p.title));if(p.cm&&p.cm.length)t.append(el('b',`[${p.cm.length}]`));
-if(p.photos&&p.photos.length)t.append(el('i','사진 '+p.photos.length));const mm=meta(p.id===NOTICE.id?[p.user]:[...(!club&&p.team?[p.team]:[]),p.who,when(p.at),'조회 '+p.seen]);if(p.id!==NOTICE.id)mm.children[!club&&p.team?1:0].prepend(badge(p.level));mid.append(t,mm);b.append(el('span',p.id===NOTICE.id?'공지':String(p.score),'score'+(p.score>=HOT?' hot':'')),mid);if(p.id===openId)b.setAttribute('aria-current','true');li.append(b);ul.append(li)};
+if(p.photos&&p.photos.length)t.append(el('i','사진 '+p.photos.length));const mm=meta(p.id===NOTICE.id?[p.user]:[p.who,when(p.at),'조회 '+p.seen]);if(p.id!==NOTICE.id)mm.firstChild.prepend(badge(p.level));mid.append(t,mm);b.append(el('span',p.id===NOTICE.id?'공지':String(p.score),'score'+(p.score>=HOT?' hot':'')),mid);if(p.id===openId)b.setAttribute('aria-current','true');li.append(b);ul.append(li)};
 if(cat==='전체'&&!query)line(NOTICE,'notice');
-const shown=all.filter(p=>(!club||p.team===club)&&(cat==='전체'||(cat==='인기'?p.score>=HOT:p.cat===cat))&&(!query||(p.title+' '+p.body).includes(query)));shown.forEach(p=>line(p));
+const shown=all.filter(p=>(!club||p.team===club)&&(cat==='전체'||(cat==='인기'?p.score>=HOT:p.cat===cat))&&(!query||(p.title+' '+p.body).includes(query)));const top=cat==='전체'&&!query?shown.filter(p=>p.score>0&&Date.now()-p.at<864e5).sort((a,b)=>b.score-a.score||b.seen-a.seen).slice(0,3):[];
+if(top.length){ul.append(el('li','24시간 인기글','toph'));top.forEach(p=>line(p,'pin'))}
+shown.filter(p=>!top.includes(p)).forEach(p=>line(p));
 box.append(pick,tabs,ul);if(!shown.length)box.append(el('p',query?`'${query}' 검색 결과가 없어요.`:'아직 글이 없어요. 첫 글을 남겨 보세요.','sub'));
 box.append(bar,el('p','화면 시안이에요. 내가 쓴 글과 댓글은 나만 볼 수 있고, 예시 글은 테스트 데이터예요. 추천 10개부터 인기글이에요.','sub'))}
 function detail(){const m=ALL.find(x=>'#m-'+x[0]===location.hash);if(!m)return false;if(season!==m[0].slice(0,4))setSeason(m[0].slice(0,4));const[date,opp,us,them]=m,box=$('#detail'),n=note(date),g=data.games.find(x=>x.date===date&&x.place===placeOf(m)),st=status(date);box.replaceChildren();
