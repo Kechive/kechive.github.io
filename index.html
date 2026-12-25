@@ -141,6 +141,7 @@ body[data-view=detail] .board,body[data-view=go] .board{display:none}
 <label>출발지 직접 입력 (선택)<input id="from" placeholder="예: 강남역, 우리 집 근처 역" autocomplete="off"></label>
 <div class="seg" role="group" aria-label="이동 방법"><button type="button" data-mode="t">대중교통</button><button type="button" data-mode="c">자차</button></div>
 <div id="mapBox"><div id="map" role="region" aria-label="경기장 지도"></div><p id="mapMsg" class="sub" role="status"></p></div>
+<div id="route"></div>
 <div id="way"></div>
 </div>
 <div id="eat" hidden>
@@ -254,13 +255,28 @@ const findSpot=n=>spots[n]?Promise.resolve(spots[n]):new Promise((ok,no)=>new ka
 const km=(a,b)=>{const R=6371,d=Math.PI/180,x=Math.sin((b.lat-a.lat)*d/2)**2+Math.cos(a.lat*d)*Math.cos(b.lat*d)*Math.sin((b.lng-a.lng)*d/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const me=()=>{if(!pos)return null;const[lat,lng]=pos.split(',').map(Number);return{lat,lng}};
 function kakaoRoute(n){const a=$('#kroute'),from=$('#from').value.trim(),m=me(),d=spots[n];if(!a)return;
-if(!from&&m&&d){a.href=`https://map.kakao.com/link/from/${q('내 위치')},${m.lat},${m.lng}/to/${q(n)},${d.lat},${d.lng}`;a.textContent='카카오맵 길찾기 (내 위치 출발)'}}
+if(!from&&m&&d){a.href=`https://map.kakao.com/link/from/${q('내 위치')},${m.lat},${m.lng}/to/${q(n)},${d.lat},${d.lng}`;a.textContent='카카오맵에서 경로 보기 (내 위치 출발)'}}
+const ODSAY_KEY=''; // ODsay LAB의 웹(URI) 플랫폼 키
+let path=[];
+const geo=t=>new Promise((ok,no)=>new kakao.maps.services.Places().keywordSearch(t,(r,st)=>st===kakao.maps.services.Status.OK&&r.length?ok({lat:+r[0].y,lng:+r[0].x}):no(new Error('from'))));
+async function findRoute(){const out=$('#routeOut'),n=$('#stad').value,t=$('#from').value.trim();out.replaceChildren(el('p','경로를 찾고 있어요.','sub'));
+try{await loadMap();const from=t?await geo(t):me();if(!from){out.replaceChildren(el('p','내 위치를 허용하거나 출발지를 입력해 주세요.','sub'));return}
+const to=await findSpot(n),r=await fetch(`https://api.odsay.com/v1/api/searchPubTransPathT?SX=${from.lng}&SY=${from.lat}&EX=${to.lng}&EY=${to.lat}&apiKey=${encodeURIComponent(ODSAY_KEY)}`),j=await r.json();
+if(!j.result||!j.result.path){const e=[].concat(j.error||[])[0]||{};throw new Error(String(e.code)==='-98'?'near':'odsay')}
+out.replaceChildren();j.result.path.slice(0,3).forEach((x,i)=>out.append(routeCard(x,i,from,to)));out.append(el('p','경로 제공: www.ODsay.com. 실시간 도착 시간은 아니에요.','sub'));showPath(j.result.path[0],from,to)}
+catch(e){out.replaceChildren(el('p',{near:'출발지가 경기장에서 700m 이내예요. 걸어가세요.',from:'출발지를 찾지 못했어요. 역 이름처럼 더 구체적으로 입력해 주세요.'}[e.message]||'경로를 불러오지 못했어요. 아래 지도 앱 버튼을 이용하세요.','sub'))}}
+function routeCard(x,i,from,to){const d=el('div',null,'item tap'),v=x.info;d.tabIndex=0;d.setAttribute('role','button');
+d.append(el('div',`경로 ${i+1}: 약 ${v.totalTime}분`+(v.payment?`, ${v.payment.toLocaleString('ko-KR')}원`:''),'res'));const u=el('ol');u.style.cssText='margin:6px 0 0;padding-left:20px';
+(x.subPath||[]).forEach(p=>{if(!p.sectionTime)return;const l=(p.lane||[])[0]||{};u.append(el('li',p.trafficType===3?`도보 ${p.sectionTime}분`:`${p.trafficType===1?l.name:l.busNo+'번 버스'}: ${p.startName} 승차, ${p.endName} 하차 (${p.sectionTime}분)`))});d.append(u);
+const go=()=>showPath(x,from,to);d.onclick=go;d.onkeydown=e=>{if(e.key==='Enter'){go()}};return d}
+function showPath(x,from,to){path=[[from.lat,from.lng]];(x.subPath||[]).forEach(p=>{const st=p.passStopList&&p.passStopList.stations;if(st)st.forEach(k=>path.push([+k.y,+k.x]))});path.push([to.lat,to.lng]);drawMap()}
+function routeBox(){const box=$('#route');box.replaceChildren();path=[];if(way!=='t'||!ODSAY_KEY)return;const b=el('button','앱에서 대중교통 경로 보기','full primary'),o=el('div');b.style.marginBottom='8px';b.type='button';o.id='routeOut';b.onclick=findRoute;box.append(b,o)}
 async function drawMap(){await new Promise(requestAnimationFrame);const box=$('#map');if(!box.offsetParent)return;const n=$('#stad').value,msg=$('#mapMsg');
 try{await loadMap();const d=await findSpot(n);if($('#stad').value!==n)return;
 const to=new kakao.maps.LatLng(d.lat,d.lng);if(!map)map=new kakao.maps.Map(box,{center:to,level:5});map.relayout();overlays.forEach(o=>o.setMap(null));
 const mark=(p,t)=>{const k=new kakao.maps.Marker({map,position:p,title:t}),l=new kakao.maps.CustomOverlay({map,position:p,yAnchor:2.6,content:(()=>{const e=el('div',t);e.style.cssText='background:#071437;color:#fff;font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap';return e})()});overlays.push(k,l)};
 mark(to,n);const m=me();
-if(m){const from=new kakao.maps.LatLng(m.lat,m.lng);mark(from,'내 위치');const line=new kakao.maps.Polyline({map,path:[from,to],strokeWeight:4,strokeColor:'#1145c4',strokeOpacity:.7,strokeStyle:'shortdash'});overlays.push(line);const b=new kakao.maps.LatLngBounds();b.extend(from);b.extend(to);map.setBounds(b,60,40,40,40);msg.textContent=`직선거리 약 ${km(m,d).toFixed(1)}km. 점선은 실제 이동 경로가 아니에요.`}
+if(m){const from=new kakao.maps.LatLng(m.lat,m.lng);mark(from,'내 위치');const line=new kakao.maps.Polyline({map,path:path.length?path.map(([y,x])=>new kakao.maps.LatLng(y,x)):[from,to],strokeWeight:4,strokeColor:'#1145c4',strokeOpacity:.7,strokeStyle:path.length?'solid':'shortdash'});overlays.push(line);const b=new kakao.maps.LatLngBounds();b.extend(from);b.extend(to);path.forEach(([y,x])=>b.extend(new kakao.maps.LatLng(y,x)));map.setBounds(b,60,40,40,40);msg.textContent=path.length?'선은 정류장을 이은 대략적인 경로예요.':`직선거리 약 ${km(m,d).toFixed(1)}km. 점선은 이동 경로가 아니에요. 경로는 아래 버튼으로 확인하세요.`}
 else{map.setLevel(5);map.setCenter(to);msg.textContent='위치에 동의하면 내 위치도 함께 표시해요.'}
 box.hidden=false;kakaoRoute(n)}
 catch(e){box.hidden=true;msg.textContent=e.message==='place'?'이 경기장 위치를 지도에서 찾지 못했어요. 아래 길찾기를 이용하세요.':'지도를 불러오지 못했어요. 등록한 웹 주소에서 열었는지 확인하세요.'}}
@@ -286,20 +302,20 @@ if(!mine.length)fb.append(el('p','이 경기장에 저장한 맛집이 아직 �
 mine.forEach(x=>{const d=el('div',null,'item'),a=el('div',null,'act');d.append(el('div',x.name,'res'),el('small',x.note));a.append(delBtn(data.foods,x));d.append(a);fb.append(d)});}
 function drawWay(){drawArea();const n=$('#stad').value,w=WAY[n]||{},from=$('#from').value.trim(),box=$('#way');box.replaceChildren();
 document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===way));
+const origin=from||pos||'';
+const gl=link('구글 지도 길찾기'+(origin&&!from?' (내 위치 출발)':''),`https://www.google.com/maps/dir/?api=1&destination=${q(n)}&travelmode=${way==='t'?'transit':'driving'}${origin?'&origin='+q(origin):''}`);
+const kl=link('카카오맵에서 경로 보기',`https://map.kakao.com/?sName=${q(from)}&eName=${q(n)}`);kl.id='kroute';kl.classList.add('primary');box.append(kl);box.append(gl);kakaoRoute(n);if(sub==='trans')drawMap();
+box.append(link('네이버 지도에서 도착지로 찾기',`https://map.naver.com/p/search/${q(n)}`));
+if(way==='c')box.append(link('주변 주차장 찾기',`https://map.kakao.com/link/search/${q(n+' 주차장')}`))
 const card=el('div',null,'item way'),list=w[way],src=way==='t'?w.ts:(w.cs||w.ts);card.append(el('div',way==='t'?'대중교통':'자차·주차','res'));
 if(list){const u=el('ul');list.forEach(x=>u.append(el('li',x)));card.append(u);if(src){const a=el('a','출처: '+src.t);a.href=src.u;a.target='_blank';a.rel='noopener';card.append(a)}}
 else card.append(el('p',way==='t'?'확인한 대중교통 안내가 아직 없어요. 아래 길찾기를 이용하세요.':'확인한 주차 안내가 아직 없어요. 지도와 구단 공지를 확인하세요.','sub'));
-box.append(card);
-const origin=from||pos||'';
-box.append(link('구글 지도 길찾기'+(origin&&!from?' (내 위치 출발)':''),`https://www.google.com/maps/dir/?api=1&destination=${q(n)}&travelmode=${way==='t'?'transit':'driving'}${origin?'&origin='+q(origin):''}`));
-const kl=link('카카오맵 길찾기',`https://map.kakao.com/?sName=${q(from)}&eName=${q(n)}`);kl.id='kroute';box.append(kl);kakaoRoute(n);if(sub==='trans')drawMap();
-box.append(link('네이버 지도에서 도착지로 찾기',`https://map.naver.com/p/search/${q(n)}`));
-if(way==='c')box.append(link('주변 주차장 찾기',`https://map.kakao.com/link/search/${q(n+' 주차장')}`))}
-function goStad(n,k='trans'){$('#stad').value=n;sub=k;if(k==='trans'&&!asked)locate();history.replaceState(null,'',location.pathname+location.search);sched();drawWay();tab('go');scrollTo(0,0)}
+box.append(card)}
+function goStad(n,k='trans'){$('#stad').value=n;routeBox();sub=k;if(k==='trans'&&!asked)locate();history.replaceState(null,'',location.pathname+location.search);sched();drawWay();tab('go');scrollTo(0,0)}
 function initWay(){stads().forEach(n=>{const opp=[...new Set(ALL.filter(m=>m[4]==='원정'&&m[5]===n).map(m=>m[1]))].join(', '),o=el('option',`${n} (${n===homeStad?'홈':opp+' 원정'})`);o.value=n;$('#stad').append(o)});
 $('#from').value=typeof data.from==='string'?data.from:'';
-$('#stad').onchange=drawWay;$('#locB').onclick=locate;$('#from').oninput=()=>{data.from=$('#from').value;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}drawWay()};
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{way=b.dataset.mode;drawWay()});document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{sub=b.dataset.sub;drawArea();if(sub==='trans')drawMap()});drawWay()}
+$('#stad').onchange=()=>{routeBox();drawWay()};$('#locB').onclick=locate;$('#from').oninput=()=>{data.from=$('#from').value;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}drawWay()};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{way=b.dataset.mode;routeBox();drawWay()});document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{sub=b.dataset.sub;drawArea();if(sub==='trans')drawMap()});routeBox();drawWay()}
 function render(){
 sched();if(!$('#detail').hidden)detail();
 const n=data.games.length,c={승:0,무:0,패:0};data.games.forEach(g=>c[result(g)]++);
