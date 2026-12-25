@@ -301,7 +301,7 @@ if(v.style===2){R(3,1,6,2,sh);R(2,3,8,1,sh)}else{R(3,2,6,2,hr);R(2,3,1,v.style==
 R(4,5,1,1,'#222');R(7,5,1,1,'#222');R(5,7,2,1,'#a33');return g}
 // 구글 간편로그인 (Supabase). 여기 키는 공개용(publishable)만 넣는다.
 const SB_URL='https://prowpnmrfkjxgunvbgur.supabase.co',SB_KEY='sb_publishable_9FIGkt80Hgp3qeL8l_HBHg_VO6e4wNT';
-const LIVE=location.protocol==='https:'&&location.hostname==='tricolor-kleague.github.io';
+const LIVE=location.protocol==='https:'&&location.hostname==='kechive.github.io';
 let sb=null,user=null,authFail=false;
 function initAuth(){gate();if(!LIVE)return;const q_=new URLSearchParams(location.search),back=q_.has('code')||q_.has('error');
 const fail=()=>{authFail=true;checking=false;gate()};
@@ -460,7 +460,7 @@ const web=m?`https://map.kakao.com/link/from/${q('내 위치')},${m.lat},${m.lng
 if(!MOBILE){if(!typed){a.href=web;if(m)a.textContent='카카오맵에서 경로 보기 (내 위치 출발)'}return}
 if(typed)return;
 app(a,`kakaomap://route?${m?`sp=${m.lat},${m.lng}&`:''}ep=${d.lat},${d.lng}&by=${way==='t'?'publictransit':'car'}`,'카카오맵 앱으로 길찾기');
-const np=`route/${way==='t'?'public':'car'}?${m?`slat=${m.lat}&slng=${m.lng}&sname=${q('내 위치')}&`:''}dlat=${d.lat}&dlng=${d.lng}&dname=${q(n)}&appname=${q('https://tricolor-kleague.github.io')}`;
+const np=`route/${way==='t'?'public':'car'}?${m?`slat=${m.lat}&slng=${m.lng}&sname=${q('내 위치')}&`:''}dlat=${d.lat}&dlng=${d.lng}&dname=${q(n)}&appname=${q('https://kechive.github.io')}`;
 app(nv,/Android/i.test(navigator.userAgent)?`intent://${np}#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;end`:`nmap://${np}`,'네이버 지도 앱으로 길찾기');
 const w=$('#kweb');w.href=web;w.hidden=false}
 function app(a,href,t){a.href=href;a.textContent=t;a.removeAttribute('target')}
