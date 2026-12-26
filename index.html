@@ -849,20 +849,20 @@ f.onsubmit=e=>{e.preventDefault();if(!i.value.trim())return;addReview(x.id,i.val
 // 네이버 평점·리뷰는 가져오거나 저장하지 않고, 네이버로 연결만 함
 function naverBox(x,n){const b=el('div',null,'nbox');b.append(el('b','네이버 평점·리뷰'));if(x.sample)b.append(el('small','예시 장소라 연결할 정보가 없어요.'));else b.append(link('네이버에서 보기',mapQ((AREA[n]||[n])[0]+' '+x.name)),el('small','같은 이름의 다른 지점일 수 있으니 주소를 확인하세요.'));return b}
 const PT=['전체','식사','카페','숙박','즐길거리','주차'];let ptype='전체';
-let prad=1000;
+let prad=Infinity;
 const inRad=x=>!hasPos(x)||Math.hypot(x.dx,x.dy)<=prad;
 const shownList=n=>foodList(n).filter(x=>(ptype==='전체'||x.type===ptype)&&inRad(x));
-const widen=x=>{if(x&&!inRad(x))prad=2000};
+const widen=x=>{if(x&&!inRad(x))prad=Infinity};
 // 네이버 검색 결과는 가져오지 않고, 네이버 지도의 검색 화면으로 연결만 함
 const NKW={'전체':'맛집','식사':'맛집','카페':'카페','숙박':'숙박','즐길거리':'가볼만한곳','주차':'주차장'};
-function drawRad(n){const box=$('#prad');box.replaceChildren();[[500,'500m 안'],[1000,'1km 안'],[2000,'2km까지']].forEach(([r,t])=>{const b=el('button',t,r===prad?'primary':'');b.type='button';b.setAttribute('aria-pressed',r===prad);b.onclick=()=>{prad=r;fsel='';if(fmap)fmap.stad='';drawFoods();drawFoodMap()};box.append(b)});
-const a=link(`네이버 지도에서 주변 ${NKW[ptype]} 찾기`,mapQ(n+' '+NKW[ptype]));a.classList.add('full');a.style.display='block';a.style.textAlign='center';$('#nfind').replaceChildren(a,el('p','네이버에서 가게를 확인한 뒤, 아래 Place 올리기에서 지도를 눌러 추가하세요. 거리 버튼은 케카이브에 올라온 곳에만 적용돼요.','sub'))}
+function drawRad(n){const box=$('#prad'),town=(AREA[n]||[n])[0];box.replaceChildren();[[Infinity,town+' 전체'],[1000,'1km 이내']].forEach(([r,t])=>{const b=el('button',t,r===prad?'primary':'');b.type='button';b.setAttribute('aria-pressed',r===prad);b.onclick=()=>{prad=r;fsel='';if(fmap)fmap.stad='';drawFoods();drawFoodMap()};box.append(b)});
+const a=link(`네이버 지도에서 ${prad===Infinity?town:'경기장 주변'} ${NKW[ptype]} 찾기`,mapQ((prad===Infinity?town:n)+' '+NKW[ptype]));a.classList.add('full');a.style.display='block';a.style.textAlign='center';$('#nfind').replaceChildren(a,el('p','네이버에서 가게를 확인한 뒤, 아래 Place 올리기에서 지도를 눌러 추가하세요. 거리 버튼은 케카이브에 올라온 곳을 걸러 보여줘요.','sub'))}
 function syncType(){const park=$('#ff').elements.type.value==='주차';$('#capL').hidden=!park;$('#parkNote').hidden=!park;$('#ff').elements.note.placeholder=park?'꿀팁: 요금, 빠져나가기 좋은 출구, 걸리는 시간 등':'메뉴, 걸어서 걸리는 시간 등'}
 function setType(t){ptype=t;fsel='';const sel=$('#ff').elements.type;if(t==='주차'||sel.value==='주차'){sel.value=t==='전체'?'식사':t;syncType();drawDup()}drawFoods();drawFoodMap()}
 function drawTabs(n){const all=foodList(n).filter(inRad),box=$('#ptabs');box.replaceChildren();PT.forEach(t=>{const c=t==='전체'?all.length:all.filter(x=>x.type===t).length,b=el('button',`${t} ${c}`,t===ptype?'primary':'');b.type='button';b.setAttribute('aria-pressed',t===ptype);b.onclick=()=>setType(t);box.append(b)})}
 const hasPos=x=>Number.isFinite(x.dx)&&Number.isFinite(x.dy);
-const where=x=>{const d=Math.round(Math.hypot(x.dx,x.dy)/10)*10,dir=['동','북동','북','북서','서','남서','남','남동'][(Math.round(Math.atan2(x.dy,x.dx)/(Math.PI/4))+8)%8];return`경기장 ${dir}쪽 약 ${d}m`};
-function setPick(dx,dy){if(Math.hypot(dx,dy)>2000)return say('경기장에서 2km 안의 장소만 올릴 수 있어요.');pick={dx:Math.round(dx),dy:Math.round(dy)};$('#pickT').textContent='선택한 위치: '+where(pick);notDup=false;drawDup();drawFoodMap()}
+const where=x=>{const d=Math.round(Math.hypot(x.dx,x.dy)/10)*10,dir=['동','북동','북','북서','서','남서','남','남동'][(Math.round(Math.atan2(x.dy,x.dx)/(Math.PI/4))+8)%8];return`경기장 ${dir}쪽 약 ${d<1000?d+'m':(d/1000).toFixed(1)+'km'}`};
+function setPick(dx,dy){if(Math.hypot(dx,dy)>20000)return say('경기장이 있는 도시 안의 장소만 올려 주세요.');pick={dx:Math.round(dx),dy:Math.round(dy)};$('#pickT').textContent='선택한 위치: '+where(pick);notDup=false;drawDup();drawFoodMap()}
 function choose(id){fsel=id;drawFoods();drawFoodMap();const x=document.getElementById('food-'+id);if(x)x.scrollIntoView({block:'nearest',behavior:'smooth'})}
 function drawFoods(){const n=$('#stad').value,fb=$('#foods');if(pickStad!==n){pickStad=n;fsel='';clearPick()}
 fb.replaceChildren();drawTabs(n);drawRad(n);const shownF=shownList(n);if(!shownF.length)fb.append(el('p','이 거리 안에는 아직 올라온 곳이 없어요. 거리를 넓히거나 아래에서 첫 번째로 올려 주세요.','sub'));shownF.forEach((x,i)=>{const d=el('div',null,'food'+(x.id===fsel?' on':'')),body=el('div',null,'fbody'),name=el('div',x.name,'res');d.id='food-'+x.id;name.append(el('span',x.type,'lv'));
@@ -874,9 +874,9 @@ if(hasPos(x)){const m=el('button','지도에서 보기');m.type='button';m.oncli
 if(!x.sample){acts.append(delBtn(data.foods,x.raw))}
 else{const r=el('button','신고');r.type='button';r.onclick=()=>{(data.foodHide=data.foodHide||{})[x.id]=true;keep('');say('이 기기에서 숨겼어요. 시안이라 신고가 접수되지는 않아요');drawFoods();drawFoodMap()};acts.append(r)}
 body.append(acts,revBox(x),naverBox(x,n));d.append(el('span',String(i+1),'rank'+(i<3?' hi':'')),body);fb.append(d)})}
-function sketch(list){const R=Math.min(2300,Math.max(prad*1.12,...list.filter(hasPos).concat(pick||[]).map(x=>Math.max(Math.abs(x.dx),Math.abs(x.dy))*1.18))),u=R/100;
+function sketch(list){const R=Math.min(24000,Math.max(prad===Infinity?1800:1120,...list.filter(hasPos).concat(pick||[]).map(x=>Math.max(Math.abs(x.dx),Math.abs(x.dy))*1.18))),u=R/100;
 const c=(x,y,r,a)=>`<circle cx="${x}" cy="${-y}" r="${r}" ${a}/>`,t=(x,y,s,v,a='')=>`<text x="${x}" y="${-y}" font-size="${s}" text-anchor="middle" dominant-baseline="central" font-weight="800" ${a}>${v}</text>`;
-let h=`<rect x="${-R}" y="${-R}" width="${2*R}" height="${2*R}" fill="#e3f0e4"/>`+[500,1000,1500].filter(r=>r<R).map(r=>c(0,0,r,`fill="none" stroke="#8fb996" stroke-width="${u*.6}" stroke-dasharray="${u*3}"`)+t(0,r,u*5,r+'m','fill="#3c6b45"')).join('')+`<rect x="${-u*11}" y="${-u*7}" width="${u*22}" height="${u*14}" rx="${u*5}" fill="#1145c4"/>`+t(0,0,u*5,'경기장','fill="#fff"')+t(0,R-u*7,u*6,'북','fill="#3c6b45"');
+let h=`<rect x="${-R}" y="${-R}" width="${2*R}" height="${2*R}" fill="#e3f0e4"/>`+[500,1000,1500].filter(r=>r<R&&r>R*.2).map(r=>c(0,0,r,`fill="none" stroke="#8fb996" stroke-width="${u*.6}" stroke-dasharray="${u*3}"`)+t(0,r,u*5,r+'m','fill="#3c6b45"')).join('')+`<rect x="${-u*11}" y="${-u*7}" width="${u*22}" height="${u*14}" rx="${u*5}" fill="#1145c4"/>`+t(0,0,u*5,'경기장','fill="#fff"')+t(0,R-u*7,u*6,'북','fill="#3c6b45"');
 list.forEach((x,i)=>{if(!hasPos(x))return;const on=x.id===fsel;h+=`<g data-id="${i}" style="cursor:pointer">${c(x.dx,x.dy,u*(on?9:7),`fill="${on?'#ffd83d':'#071437'}" stroke="#fff" stroke-width="${u}"`)}${t(x.dx,x.dy,u*7,i+1,`fill="${on?'#071437':'#fff'}"`)}</g>`});
 if(pick)h+=c(pick.dx,pick.dy,u*6,`fill="#ffd83d" stroke="#071437" stroke-width="${u*1.5}"`);
 const box=$('#fsketch');box.innerHTML=`<svg viewBox="${-R} ${-R} ${2*R} ${2*R}" role="img" aria-label="경기장 주변 Place 약식 지도">${h}</svg>`;
@@ -889,7 +889,7 @@ const ky=111320,kx=ky*Math.cos(s.lat*Math.PI/180),ll=x=>new naver.maps.LatLng(s.
 if(!fmap){fmap=new naver.maps.Map(real,{center,zoom:15});naver.maps.Event.addListener(fmap,'click',e=>{const c=spots[$('#stad').value];if(c)setPick((e.coord.lng()-c.lng)*ky*Math.cos(c.lat*Math.PI/180),(e.coord.lat()-c.lat)*ky)});fmap.stad=''}
 if(fmap.autoResize)fmap.autoResize();fover.forEach(o=>o.setMap(null));fover=[];const bounds=new naver.maps.LatLngBounds(center,center);
 const mark=(pos,text,bg,fg,fn)=>fover.push(pin(fmap,pos,text,bg,fg,fn));
-[[-1,-1],[1,1]].forEach(([a,b])=>bounds.extend(ll({dx:a*prad,dy:b*prad})));fover.push(new naver.maps.Circle({map:fmap,center,radius:prad,strokeColor:'#1145c4',strokeWeight:2,strokeOpacity:.7,fillColor:'#1145c4',fillOpacity:.06}));mark(center,n,'#1145c4','#fff');list.forEach((x,i)=>{if(!hasPos(x))return;bounds.extend(ll(x));mark(ll(x),x.id===fsel?`${i+1} ${x.name}`:String(i+1),x.id===fsel?'#ffd83d':'#071437',x.id===fsel?'#071437':'#fff',()=>choose(x.id))});
+if(prad!==Infinity){[[-1,-1],[1,1]].forEach(([a,b])=>bounds.extend(ll({dx:a*prad,dy:b*prad})));fover.push(new naver.maps.Circle({map:fmap,center,radius:prad,strokeColor:'#1145c4',strokeWeight:2,strokeOpacity:.7,fillColor:'#1145c4',fillOpacity:.06}))}mark(center,n,'#1145c4','#fff');list.forEach((x,i)=>{if(!hasPos(x))return;bounds.extend(ll(x));mark(ll(x),x.id===fsel?`${i+1} ${x.name}`:String(i+1),x.id===fsel?'#ffd83d':'#071437',x.id===fsel?'#071437':'#fff',()=>choose(x.id))});
 if(pick)mark(ll(pick),'선택한 위치','#ffd83d','#071437');if(fmap.stad!==n){fmap.stad=n;fmap.fitBounds(bounds,{top:30,right:30,bottom:30,left:30})}}
 catch(e){real.classList.remove('ready');flat.hidden=false;sketch(list);msg.textContent=spots[n]?'약식 지도예요(방향과 거리만 표시). 등록한 웹 주소에서는 네이버 지도가 보여요.':'이 경기장은 정확한 위치를 확인하지 못해 약식 지도로 보여요.'}}
 const homeStad='수원월드컵경기장';
